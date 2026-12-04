@@ -122,14 +122,13 @@ class _FamilyCollage extends StatelessWidget {
   const _FamilyCollage();
   @override
   Widget build(BuildContext context) {
-    const ids = ['kemal', 'selin', 'defne', 'can'];
-    return GridView.count(
-      crossAxisCount: 2,
-      mainAxisSpacing: 4,
-      crossAxisSpacing: 4,
-      physics: const NeverScrollableScrollPhysics(),
-      children: [for (final id in ids) BdImage(Images.character(id), alignment: const Alignment(0, -0.6))],
-    );
+    Widget cell(String id) => Expanded(child: BdImage(Images.character(id), alignment: const Alignment(0, -0.6)));
+    // Alanı tamamen doldurur (2×2), boşluk kalmaz
+    return Column(children: [
+      Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cell('kemal'), const SizedBox(width: 4), cell('selin')])),
+      const SizedBox(height: 4),
+      Expanded(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cell('defne'), const SizedBox(width: 4), cell('can')])),
+    ]);
   }
 }
 
