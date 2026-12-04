@@ -6,6 +6,7 @@ import '../widgets/common.dart';
 import 'game_screen.dart';
 import 'store.dart';
 import 'texts.dart';
+import 'ui_common.dart';
 
 /// 1. sekme: Oyun. İlk giriş "Oyuna başla", kayıt varsa "Devam et".
 class GameHome extends StatelessWidget {
@@ -51,19 +52,15 @@ class GameHome extends StatelessWidget {
                 PrimaryButton(lang.pick('Devam et · Gün ${g!.s.day}', 'Continue · Day ${g.s.day}'), icon: Icons.play_arrow_rounded, onPressed: () => GameScreen.open(context)),
                 const SizedBox(height: 10),
                 SecondaryButton(lang.pick('Yeni oyun', 'New game'), icon: Icons.restart_alt, onPressed: () async {
-                  final ok = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      backgroundColor: Palette.concrete,
-                      title: Text(lang.pick('Yeni oyun?', 'New game?'), style: TextStyles.heading),
-                      content: Text(lang.pick('Mevcut oyunun silinecek.', 'Your current game will be lost.'), style: TextStyles.body),
-                      actions: [
-                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(lang.pick('Vazgeç', 'Cancel'))),
-                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(lang.pick('Baştan başla', 'Start over'))),
-                      ],
-                    ),
+                  final ok = await confirmDialog(
+                    context,
+                    icon: Icons.restart_alt,
+                    title: lang.pick('Yeni oyun başlasın mı?', 'Start a new game?'),
+                    body: lang.pick('Gün ${g.s.day} kaydın silinecek. Bu geri alınamaz.', 'Your day ${g.s.day} save will be deleted. This can\'t be undone.'),
+                    yes: lang.pick('Baştan başla', 'Start over'),
+                    no: lang.pick('Vazgeç', 'Cancel'),
                   );
-                  if (ok == true && context.mounted) {
+                  if (ok && context.mounted) {
                     gameStore.newGame();
                     GameScreen.open(context);
                   }

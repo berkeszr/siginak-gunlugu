@@ -39,6 +39,7 @@ class GameScreen extends StatelessWidget {
             'event' => _Event(g),
             'result' => _Lines(
                 heading: event(g).title.v,
+                choice: _chosenLabel(g),
                 lines: s.result,
                 image: eventImage(s.eventId!),
                 button: lang.pick('Devam', 'Continue'),
@@ -75,15 +76,25 @@ class GameScreen extends StatelessWidget {
                       child: KeyedSubtree(key: ValueKey('${s.phase}-${s.day}'), child: body),
                     )));
                     if (!wide) return main;
-                    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Expanded(child: main),
-                      Container(
-                        width: 300,
-                        margin: const EdgeInsets.fromLTRB(0, 4, 16, 16),
-                        decoration: BoxDecoration(color: Palette.concreteDark.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(Radii.card)),
-                        child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: InventoryPanel(g)),
+                    return Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 900),
+                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Expanded(child: main),
+                          const SizedBox(width: 16),
+                          Container(
+                            width: 300,
+                            margin: const EdgeInsets.fromLTRB(0, 4, 16, 16),
+                            decoration: BoxDecoration(
+                              color: Palette.concreteDark.withValues(alpha: 0.6),
+                              borderRadius: BorderRadius.circular(Radii.card),
+                              border: Border.all(color: Palette.paper.withValues(alpha: 0.06)),
+                            ),
+                            child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: InventoryPanel(g)),
+                          ),
+                        ]),
                       ),
-                    ]);
+                    );
                   }),
                   ),
                 ]),
@@ -558,7 +569,13 @@ class _OptionButton extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(children: [
-                Text(o.key, style: TextStyles.heading.copyWith(color: ok ? fg : Palette.paperDim)),
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: ok ? fg.withValues(alpha: 0.14) : Palette.concreteDark, border: Border.all(color: ok ? fg.withValues(alpha: 0.5) : Palette.paperDim.withValues(alpha: 0.3))),
+                  child: Text(o.key, style: TextStyles.heading.copyWith(fontSize: 16, color: ok ? fg : Palette.paperDim)),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -566,7 +583,7 @@ class _OptionButton extends StatelessWidget {
                     if (!ok && o.hint != null) Text('${lang.pick('Gerekli', 'Needs')}: ${o.hint!.v}', style: TextStyles.bodyDim.copyWith(fontSize: 12)),
                   ]),
                 ),
-                if (!ok) const Icon(Icons.lock_outline, size: 18, color: Palette.paperDim),
+                if (!ok) const Icon(Icons.lock_outline, size: 18, color: Palette.paperDim) else Icon(Icons.arrow_forward, size: 20, color: fg.withValues(alpha: 0.8)),
               ]),
             ),
           ),
@@ -576,12 +593,42 @@ class _OptionButton extends StatelessWidget {
   }
 }
 
+/// Seçenek harfi (A/B/C) için küçük renkli yuvarlak.
+class _KeyDot extends StatelessWidget {
+  final String k;
+  const _KeyDot(this.k);
+  @override
+  Widget build(BuildContext context) {
+    final c = switch (k) { 'A' => Palette.ochre, 'B' => Palette.rust, 'C' => Palette.oliveLight, _ => Palette.paperDim };
+    final fg = k == 'B' ? Palette.paper : Palette.ink;
+    return Container(
+      width: 30,
+      height: 30,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+      child: Text(k, style: TextStyles.heading.copyWith(fontSize: 15, color: fg)),
+    );
+  }
+}
+
 // ------------------------------------------------------------------ sonuç / gece
+/// Sonuç ekranında gösterilecek seçim: (harf, etiket).
+(String, String)? _chosenLabel(Game g) {
+  final k = g.s.flags['chosen'] as String?;
+  if (k == null) return null;
+  try {
+    return (k, g.options.firstWhere((o) => o.key == k).label.v);
+  } catch (_) {
+    return null;
+  }
+}
+
 class _Lines extends StatelessWidget {
   final String heading, button, image;
   final List<T> lines;
   final VoidCallback onNext;
-  const _Lines({required this.heading, required this.lines, required this.button, required this.onNext, required this.image});
+  final (String, String)? choice;
+  const _Lines({required this.heading, required this.lines, required this.button, required this.onNext, required this.image, this.choice});
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
@@ -593,6 +640,14 @@ class _Lines extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
+      if (choice != null) ...[
+        Row(children: [
+          _KeyDot(choice!.$1),
+          const SizedBox(width: 10),
+          Expanded(child: Text(lang.pick('Seçimin: ', 'You chose: ') + choice!.$2, style: TextStyles.body.copyWith(fontWeight: FontWeight.w700))),
+        ]),
+        const SizedBox(height: 10),
+      ],
       PaperCard(lines, heading: lang.up(heading)),
       const SizedBox(height: 18),
       PrimaryButton(button, icon: Icons.arrow_forward, onPressed: onNext),
@@ -616,32 +671,50 @@ class _Evening extends StatelessWidget {
       const SizedBox(height: 12),
       FamilyStrip(s),
       const SizedBox(height: 14),
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        _ActionChip(Icons.mood, lang.pick('Moral', 'Morale'), () => _sheet(context, _MoraleSheet(g))),
-        _ActionChip(Icons.healing, lang.pick('Tedavi', 'Treat'), () => _sheet(context, _TreatSheet(g)), badge: s.present.where((c) => c.level >= 2).length),
-        _ActionChip(Icons.hiking, lang.pick('Keşfe gönder', 'Scavenge'), () => _sheet(context, _ExpeditionSheet(g))),
-        _ActionChip(Icons.handyman, lang.pick('Tezgâh', 'Workbench'), () => _sheet(context, _CraftSheet(g))),
-        if (s.broken.isNotEmpty) _ActionChip(Icons.build_circle_outlined, lang.pick('Tamir', 'Repair'), () => _sheet(context, _RepairSheet(g)), badge: s.broken.length),
-      ]),
+      LayoutBuilder(builder: (context, box) {
+        final w = (box.maxWidth - 10) / 2;
+        final sick = s.present.where((c) => c.level >= 2).length;
+        final morale = [...Game.moraleTable.keys, 'vitamins', 'hygiene_kit'].where((i) => s.n(i) > 0 && g.cannotUse(i) == null).length;
+        final craftable = Game.recipes.keys.where((k) => g.cannotCraft(k) == null).length;
+        final away = s.expeditions.length;
+        final tiles = <Widget>[
+          _ActionTile(Icons.mood, lang.pick('Moral', 'Morale'),
+              morale > 0 ? lang.pick('$morale eşya kullanılabilir', '$morale items ready') : lang.pick('Kullanılabilir eşya yok', 'Nothing usable'),
+              () => _sheet(context, _MoraleSheet(g)), active: morale > 0),
+          _ActionTile(Icons.healing, lang.pick('Tedavi', 'Treat'),
+              sick > 0 ? lang.pick('$sick kişi hasta ya da yaralı', '$sick sick or injured') : lang.pick('Herkes ayakta', 'Everyone is up'),
+              () => _sheet(context, _TreatSheet(g)), badge: sick, active: sick > 0),
+          _ActionTile(Icons.hiking, lang.pick('Keşfe gönder', 'Scavenge'),
+              away > 0
+                  ? lang.pick('$away kişi dışarıda', '$away out scavenging')
+                  : !s.has('gas_mask')
+                      ? lang.pick('Gaz maskesi yok', 'No gas mask')
+                      : lang.pick('Filtre: ${s.n('mask_filter')} keşif', 'Filters: ${s.n('mask_filter')} trips'),
+              () => _sheet(context, _ExpeditionSheet(g)), active: away == 0 && s.has('gas_mask') && s.n('mask_filter') > 0),
+          _ActionTile(Icons.handyman, lang.pick('Tezgâh', 'Workbench'),
+              craftable > 0 ? lang.pick('$craftable tarif hazır', '$craftable recipes ready') : lang.pick('Malzeme eksik', 'Missing materials'),
+              () => _sheet(context, _CraftSheet(g)), active: craftable > 0),
+          if (s.broken.isNotEmpty)
+            _ActionTile(Icons.build_circle_outlined, lang.pick('Tamir', 'Repair'), lang.pick('${s.broken.toSet().length} eşya bozuk', '${s.broken.toSet().length} items broken'),
+                () => _sheet(context, _RepairSheet(g)), badge: s.broken.toSet().length, active: true),
+        ];
+        return Wrap(spacing: 10, runSpacing: 10, children: [for (final t in tiles) SizedBox(width: w, child: t)]);
+      }),
       if (log.isNotEmpty) ...[
         const SizedBox(height: 14),
-        BdCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [for (final t in log) if (t.tr.isNotEmpty) Text('• ${t.v}', style: TextStyles.bodyDim)])),
+        PaperCard([for (final t in log) if (t.tr.isNotEmpty) t], heading: lang.up(lang.pick('Bugün', 'Today'))),
       ],
       const SizedBox(height: 18),
       PrimaryButton(lang.pick('Günü bitir', 'End the day'), icon: Icons.nightlight_round, color: Palette.rust, onPressed: () async {
-        final ok = await showDialog<bool>(
-          context: context,
-          builder: (ctx) => AlertDialog(
-            backgroundColor: Palette.concrete,
-            title: Text(lang.pick('Günü bitir?', 'End the day?'), style: TextStyles.heading),
-            content: Text(lang.pick('Gece olacak; açlık, hastalık ve olaylar işlenecek.', 'Night falls: hunger, illness and events will play out.'), style: TextStyles.body),
-            actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(lang.pick('Vazgeç', 'Cancel'))),
-              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(lang.pick('Bitir', 'End it'))),
-            ],
-          ),
+        final ok = await confirmDialog(
+          context,
+          icon: Icons.nightlight_round,
+          title: lang.pick('Gün bitsin mi?', 'End the day?'),
+          body: lang.pick('Gece olacak. Açlık, hastalık ve geceki olaylar işlenecek; geri alınamaz.', 'Night falls. Hunger, illness and night events will play out; this can\'t be undone.'),
+          yes: lang.pick('Günü bitir', 'End the day'),
+          no: lang.pick('Biraz daha', 'Not yet'),
         );
-        if (ok == true) gameStore.act((g) => g.endDay());
+        if (ok) gameStore.act((g) => g.endDay());
       }),
     ]);
   }
@@ -655,30 +728,41 @@ void _sheet(BuildContext context, Widget child) => showModalBottomSheet(
       builder: (_) => ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8), child: child),
     );
 
-class _ActionChip extends StatelessWidget {
+/// Akşam eylem kartı: ikon, başlık, durum satırı; yapılacak bir şey yoksa sönük.
+class _ActionTile extends StatelessWidget {
   final IconData icon;
-  final String label;
+  final String label, status;
   final VoidCallback onTap;
   final int badge;
-  const _ActionChip(this.icon, this.label, this.onTap, {this.badge = 0});
+  final bool active;
+  const _ActionTile(this.icon, this.label, this.status, this.onTap, {this.badge = 0, this.active = true});
   @override
   Widget build(BuildContext context) {
-    return Badge(
-      isLabelVisible: badge > 0,
-      label: Text('$badge'),
-      backgroundColor: Palette.crisis,
-      child: Material(
-        color: Palette.concreteLight,
-        borderRadius: BorderRadius.circular(Radii.chip),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.chip),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, size: 20, color: Palette.ochre), const SizedBox(width: 8), Text(label, style: TextStyles.button.copyWith(color: Palette.paper, fontSize: 14))]),
+    return BdCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      borderColor: active ? Palette.ochre.withValues(alpha: 0.35) : null,
+      child: Row(children: [
+        Badge(
+          isLabelVisible: badge > 0,
+          label: Text('$badge'),
+          backgroundColor: Palette.crisis,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: active ? Palette.ochre.withValues(alpha: 0.16) : Palette.concreteDark),
+            child: Icon(icon, size: 22, color: active ? Palette.ochre : Palette.paperDim),
           ),
         ),
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(label, style: TextStyles.body.copyWith(fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 2),
+            Text(status, style: TextStyles.bodyDim.copyWith(fontSize: 12, color: active ? Palette.paperDim : Palette.paperDim.withValues(alpha: 0.7)), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
+      ]),
     );
   }
 }
@@ -727,6 +811,8 @@ class _SheetFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(shrinkWrap: true, padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
       Text(title, style: TextStyles.title.copyWith(fontSize: 22)),
+      const SizedBox(height: 8),
+      Divider(color: Palette.paper.withValues(alpha: 0.08), height: 1),
       const SizedBox(height: 12),
       if (children.isEmpty) Text(lang.pick('Şu an yapılacak bir şey yok.', 'Nothing to do right now.'), style: TextStyles.bodyDim),
       ...children,
@@ -783,24 +869,48 @@ Future<List<String>?> _pickPeople(BuildContext context, Game g, int n, {required
   final sel = <String>{};
   return showDialog<List<String>>(
     context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.6),
     builder: (ctx) => StatefulBuilder(
-      builder: (ctx, set) => AlertDialog(
-        backgroundColor: Palette.concrete,
-        title: Text('$title · ${lang.pick('$n kişi seç', 'pick $n')}', style: TextStyles.heading),
-        content: Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final c in g.s.present)
-            FilterChip(
-              label: Text(nameOf(c.id).v),
-              selected: sel.contains(c.id),
-              onSelected: (v) => set(() {
-                if (v && sel.length < n) sel.add(c.id);
-                if (!v) sel.remove(c.id);
-              }),
-            ),
+      builder: (ctx, set) => BdDialog(
+        icon: Icons.group_outlined,
+        title: title,
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(n == 1 ? lang.pick('Kim kullansın?', 'Who uses it?') : lang.pick('$n kişi seç (${sel.length}/$n)', 'Pick $n people (${sel.length}/$n)'), style: TextStyles.bodyDim),
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final c in g.s.present)
+              GestureDetector(
+                onTap: () => set(() {
+                  if (sel.contains(c.id)) {
+                    sel.remove(c.id);
+                  } else if (sel.length < n) {
+                    sel.add(c.id);
+                  } else if (n == 1) {
+                    sel..clear()..add(c.id);
+                  }
+                }),
+                child: AnimatedContainer(
+                  duration: Motion.of(ctx, Motion.fast),
+                  width: 80,
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: sel.contains(c.id) ? Palette.ochre.withValues(alpha: 0.18) : Palette.concreteLight,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: sel.contains(c.id) ? Palette.ochre : Colors.transparent, width: 2),
+                  ),
+                  child: Column(children: [
+                    ClipRRect(borderRadius: BorderRadius.circular(8), child: AspectRatio(aspectRatio: 1, child: BdImage(charImage(c.id), placeholder: nameOf(c.id).v, alignment: const Alignment(0, -0.6)))),
+                    const SizedBox(height: 4),
+                    Text(nameOf(c.id).v, style: TextStyles.label.copyWith(color: Palette.paper, letterSpacing: 0.3)),
+                  ]),
+                ),
+              ),
+          ]),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(lang.pick('Vazgeç', 'Cancel'))),
-          TextButton(onPressed: sel.length == n ? () => Navigator.pop(ctx, sel.toList()) : null, child: Text(lang.pick('Tamam', 'OK'))),
+          PrimaryButton(lang.pick('Tamam', 'Done'), icon: Icons.check, onPressed: sel.length == n ? () => Navigator.pop(ctx, sel.toList()) : null),
+          const SizedBox(height: 8),
+          SizedBox(width: double.infinity, child: SecondaryButton(lang.pick('Vazgeç', 'Cancel'), onPressed: () => Navigator.pop(ctx))),
         ],
       ),
     ),

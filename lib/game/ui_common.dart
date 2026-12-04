@@ -151,13 +151,36 @@ class PaperCard extends StatelessWidget {
 }
 
 void showLines(BuildContext context, List<T> lines) {
-  if (lines.isEmpty) return;
+  final text = lines.map((t) => t.v).where((x) => x.isNotEmpty).toList();
+  if (text.isEmpty) return;
+  final w = MediaQuery.sizeOf(context).width;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
-      backgroundColor: Palette.concreteDark,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       behavior: SnackBarBehavior.floating,
-      content: Text(lines.map((t) => t.v).where((x) => x.isNotEmpty).join('\n'), style: TextStyles.body),
+      padding: EdgeInsets.zero,
+      margin: EdgeInsets.fromLTRB(w > 560 ? (w - 520) / 2 : 16, 0, w > 560 ? (w - 520) / 2 : 16, 20),
+      duration: Duration(milliseconds: 2500 + 900 * text.length),
+      content: Container(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        decoration: BoxDecoration(
+          color: Palette.paper,
+          borderRadius: BorderRadius.circular(Radii.card),
+          boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 18, offset: Offset(0, 6))],
+        ),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.edit_note, color: Palette.rust),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final x in text)
+                Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(x, style: TextStyles.typewriter.copyWith(fontSize: 15, height: 1.4))),
+            ]),
+          ),
+        ]),
+      ),
     ));
 }
 
