@@ -185,7 +185,7 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Sağ üstte, eşya toplarken: 🎒 3 / 10. Her alışta kısa bir büyüme animasyonu.
+/// Sağ üstte, eşya toplarken: 🎒 3 / 12. Her alışta kısa bir büyüme animasyonu.
 class _CarryCounter extends StatelessWidget {
   final int n;
   const _CarryCounter(this.n);
@@ -693,7 +693,7 @@ class _Evening extends StatelessWidget {
               away > 0
                   ? lang.pick('$away kişi dışarıda', '$away out scavenging')
                   : !g.masked
-                      ? lang.pick('Maskesiz: hastalanma riski', 'No mask: risk of illness')
+                      ? lang.pick('Maskesiz: riskli', 'No mask: risky')
                       : lang.pick('Filtre: ${s.n('mask_filter')} keşif', 'Filters: ${s.n('mask_filter')} trips'),
               () => _sheet(context, _ExpeditionSheet(g)), active: away == 0),
           _ActionTile(Icons.handyman, lang.pick('Tezgâh', 'Workbench'),

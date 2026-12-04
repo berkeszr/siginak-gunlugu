@@ -12,7 +12,7 @@ class Room {
 }
 
 /// Gün 0'da bütün odalardan toplam taşınabilecek eşya sayısı.
-const carryLimit = 10;
+const carryLimit = 12;
 
 const rooms = <Room>[
   Room('kitchen', T('Mutfak', 'Kitchen'), T('Kemal dolapları tek tek açtı. Konserveler kendilerini seçtirmeyi bekliyordu.', 'Kemal flung the cupboards open. The cans were waiting to be chosen.'), [
