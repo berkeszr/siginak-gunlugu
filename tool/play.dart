@@ -18,7 +18,8 @@ void main(List<String> a) {
   final g = Game(GameState.fromJson(jsonDecode(File(path).readAsStringSync()) as Map));
   if (cmd == 'pack') g.choosePack(a[1]);
   if (cmd == 'start') g.startScavenge();
-  if (cmd == 'take') { for (final t in g.takeFrom(a[1], a.length > 2 ? a[2].split(',').map(int.parse).toList() : <int>[])) print('AL: ${t.tr}'); }
+  if (cmd == 'take') { final idx = (a.length > 2 ? a[2].split(',').map(int.parse).toList() : <int>[])..sort(); for (final i in idx.reversed) { print(g.takeItem(a[1], i) ? 'AL: $i' : 'ALINAMADI: $i'); } }
+  if (cmd == 'back') g.putBack(int.parse(a[1]));
   if (cmd == 'done' && g.s.phase == 'scavenge') g.finishScavenge();
   if (cmd == 'adjust') _adjust(g, jsonDecode(a[1]) as Map);
   if (cmd == 'day') {
@@ -90,10 +91,11 @@ void _show(Game g) {
   print('  EK: ${extra.join(", ")}');
   for (final e in s.expeditions) print('  KEŞİF: ${e['char']} → ${e['loc']} (dönüş ~Gün ${e['back']})');
   if (s.phase == 'scavenge') {
-    print('VAKİT: ${g.minutesLeft} dk · ${timeLine(g.minutesLeft).tr}');
+    print('TAŞINAN: ${g.carriedCount}/$carryLimit · ${carryLine(g.carriedCount).tr}');
+    for (final (i, e) in g.carried.indexed) print('  ELDE $i: ${itemName(e['id'] as String).tr}×${e['qty']} (${e['room']})');
     for (final r in rooms) {
       final it = g.roomItems(r.id);
-      print('  ODA ${r.id} (${r.name.tr}, ${r.cost} dk)${g.canVisit(r.id) ? '' : ' [gidilemez]'}: ${[for (final (i, e) in it.indexed) '$i:${itemName(e['id'] as String).tr}×${e['qty']}'].join('  ')}');
+      print('  ODA ${r.id} (${r.name.tr}): ${[for (final (i, e) in it.indexed) '$i:${itemName(e['id'] as String).tr}×${e['qty']}'].join('  ')}');
     }
   }
   if (s.phase == 'morning') {

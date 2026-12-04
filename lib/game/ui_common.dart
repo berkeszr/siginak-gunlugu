@@ -160,3 +160,56 @@ void showLines(BuildContext context, List<T> lines) {
       content: Text(lines.map((t) => t.v).where((x) => x.isNotEmpty).join('\n'), style: TextStyles.body),
     ));
 }
+
+/// Oyunun ortak onay penceresi: kâğıt başlık, koyu beton zemin, iki tam genişlik düğme.
+Future<bool> confirmDialog(BuildContext context, {required String title, required String body, required String yes, required String no, IconData icon = Icons.help_outline}) async {
+  final r = await showDialog<bool>(
+    context: context,
+    barrierColor: Colors.black.withValues(alpha: 0.6),
+    builder: (ctx) => BdDialog(
+      icon: icon,
+      title: title,
+      body: Text(body, style: TextStyles.body.copyWith(color: Palette.paperDim)),
+      actions: [
+        PrimaryButton(yes, onPressed: () => Navigator.pop(ctx, true)),
+        const SizedBox(height: 8),
+        SizedBox(width: double.infinity, child: SecondaryButton(no, onPressed: () => Navigator.pop(ctx, false))),
+      ],
+    ),
+  );
+  return r ?? false;
+}
+
+/// Oyun içi pencere kabuğu (onay, seçim, bilgi pencereleri bunu kullanır).
+class BdDialog extends StatelessWidget {
+  final IconData? icon;
+  final String title;
+  final Widget body;
+  final List<Widget> actions;
+  const BdDialog({super.key, this.icon, required this.title, required this.body, required this.actions});
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Palette.concrete,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.card), side: BorderSide(color: Palette.ochre.withValues(alpha: 0.35))),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 22, 22, 18),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (icon != null) ...[
+              Align(alignment: Alignment.centerLeft, child: Icon(icon, color: Palette.ochre, size: 28)),
+              const SizedBox(height: 10),
+            ],
+            Text(title, style: TextStyles.title.copyWith(fontSize: 22)),
+            const SizedBox(height: 10),
+            body,
+            const SizedBox(height: 20),
+            ...actions,
+          ]),
+        ),
+      ),
+    );
+  }
+}

@@ -172,8 +172,8 @@ class TipBanner extends StatelessWidget {
 
 class Tips {
   static const scavenge = Txt(
-    'Her oda gezisi vakit harcar ve her seferinde en fazla 4 eşya taşıyabilirsin. Gaz maskesini unutma: maskesiz kimse keşfe çıkamaz.',
-    'Every room run costs time, and you can carry at most 4 things each trip. Don\'t forget the gas mask: without it nobody can go scavenging.',
+    'Bütün odalardan toplam 10 eşya taşıyabilirsin; sağ üstteki sayaç kaç tane aldığını gösterir. Gaz maskesini unutma: maskesiz kimse keşfe çıkamaz.',
+    'You can carry 10 things in total from all rooms; the counter at the top right shows how many you have. Don\'t forget the gas mask: without it nobody can go scavenging.',
   );
   static const morning = Txt(
     'Yemek ve su önerisi hazır. 3 gün susuz ya da 4 gün aç kalan kişinin sağlığı düşer. Değiştirmek için çatal ve damla ikonlarına dokun.',
