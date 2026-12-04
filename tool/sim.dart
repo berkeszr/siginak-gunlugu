@@ -96,7 +96,7 @@ void botEvening(Game g, Rng bot) {
   }
 }
 
-const _val = {'canned': 10, 'water': 10, 'gas_mask': 30, 'mask_filter': 20, 'toolbox': 12, 'flashlight': 8, 'batteries': 8, 'first_aid_kit': 12, 'radio': 12, 'fever_pills': 5, 'candles': 5, 'camp_stove': 4, 'pasta': 4, 'chess_set': 4, 'playing_cards': 4, 'walkie': 4, 'padlock': 4, 'duct_tape': 4};
+const _val = {'canned': 14, 'water': 14, 'gas_mask': 30, 'mask_filter': 20, 'toolbox': 12, 'flashlight': 9, 'batteries': 8, 'first_aid_kit': 12, 'radio': 12, 'fever_pills': 5, 'candles': 5, 'camp_stove': 4, 'pasta': 4, 'chess_set': 7, 'photo_album': 6, 'playing_cards': 6, 'walkie': 4, 'padlock': 4, 'duct_tape': 4};
 
 void botScavenge(Game g) {
   // Açgözlü bot: kollar dolana kadar bütün odalardaki en değerli eşyayı alır.
@@ -104,7 +104,9 @@ void botScavenge(Game g) {
     String? bestRoom; var bestIdx = -1; var bv = -1;
     for (final r in rooms) {
       for (final (i, e) in g.roomItems(r.id).indexed) {
-        final v = _val[e['id']] ?? 2;
+        // Azalan getiri: aynı eşyadan ikincisi daha az değerli (gerçek oyuncu çeşit alır).
+        final same = g.carried.where((c) => c['id'] == e['id']).length;
+        final v = ((_val[e['id']] ?? 2) / (1 + same)).round();
         if (v > bv) { bv = v; bestRoom = r.id; bestIdx = i; }
       }
     }
