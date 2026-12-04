@@ -684,7 +684,7 @@ class _Evening extends StatelessWidget {
           _ActionTile(Icons.healing, lang.pick('Tedavi', 'Treat'),
               sick > 0 ? lang.pick('$sick kişi hasta ya da yaralı', '$sick sick or injured') : lang.pick('Herkes ayakta', 'Everyone is up'),
               () => _sheet(context, _TreatSheet(g)), badge: sick, active: sick > 0),
-          _ActionTile(Icons.hiking, lang.pick('Keşfe gönder', 'Scavenge'),
+          _ActionTile(Icons.hiking, lang.pick('Keşif', 'Scavenge'),
               away > 0
                   ? lang.pick('$away kişi dışarıda', '$away out scavenging')
                   : !s.has('gas_mask')
