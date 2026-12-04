@@ -8,7 +8,7 @@ import 'events.dart';
 import 'premium.dart';
 import 'ui_common.dart';
 
-/// Gün 10 sonunda çıkan yumuşak paywall. Kayıt silinmez; "Şimdilik değil" ana ekrana döner.
+/// Demo sonu (Gün [Premium.paywallDay] gecesi) çıkan yumuşak paywall. Kayıt silinmez; "Şimdilik değil" ana ekrana döner.
 /// Kilit açılırsa `true` ile kapanır.
 class PaywallScreen extends StatefulWidget {
   final Game g;

@@ -3,8 +3,9 @@
 // Hurdacı (E14) günlerinde gelmez. Gün bitince teklif geçer.
 import 'engine.dart';
 
-/// Bir günün akşamında ziyaretçi gelme ihtimali.
+/// Bir günün akşamında ziyaretçi gelme ihtimali; birinin akıl sağlığı 35'in altındaysa daha sık.
 const offerChance = 0.5;
+const offerChanceLowMorale = 0.65;
 
 class Visitor {
   final String id;
@@ -76,7 +77,8 @@ extension Offers on Game {
   /// Sabah, günün olayı seçildikten sonra çağrılır.
   void rollOffer() {
     s.flags.remove('offer');
-    if (s.day < 2 || s.eventId == 'E14' || !r.chance(offerChance)) return;
+    final low = s.present.any((c) => c.sanity < 35);
+    if (s.day < 2 || s.eventId == 'E14' || !r.chance(low ? offerChanceLowMorale : offerChance)) return;
     final o = _makeOffer();
     if (o != null) s.flags['offer'] = o;
   }
@@ -88,21 +90,27 @@ extension Offers on Game {
         if (_value.containsKey(id) && !_keep.contains(id) && !s.broken.contains(id) && pieces(s, id) >= ((id == 'canned' || id == 'water') ? 5 : 1)) id,
     ];
     if (giveable.isEmpty) return null;
-    // Alınacak: eksikler önce
-    final avgSanity = s.present.isEmpty ? 100 : s.present.map((c) => c.sanity).reduce((a, b) => a + b) / s.present.length;
+    // Alınacak: önce genel taban ağırlıklar, sonra eksikler üstüne yazılır (eksik olan öne çıkar).
+    final sanities = s.present.map((c) => c.sanity).toList();
+    final avgSanity = sanities.isEmpty ? 100 : sanities.reduce((a, b) => a + b) / sanities.length;
+    final lowest = sanities.isEmpty ? 100 : sanities.reduce((a, b) => a < b ? a : b);
     final sick = s.present.any((c) => c.level >= 2);
+    // Moral düştükçe moral eşyası teklifleri sıklaşır.
+    final moraleW = lowest < 30 ? 7 : avgSanity < 60 ? 4 : 1;
     final needs = <String, int>{
-      if (pieces(s, 'canned') <= 4) 'canned': 6,
-      if (pieces(s, 'water') <= 4) 'water': 6,
-      if (!s.has('gas_mask')) 'gas_mask': 4,
-      if (s.has('gas_mask') && pieces(s, 'mask_filter') == 0) 'mask_filter': 4,
-      if (sick && pieces(s, 'first_aid_kit') == 0) 'first_aid_kit': 3,
-      if (sick) 'fever_pills': 3,
-      if (s.has('flashlight') && pieces(s, 'batteries') == 0) 'batteries': 3,
-      if (s.n('candles') == 0 && s.flags['lamp'] != true) 'candles': 3,
-      if (avgSanity < 50) ...{'playing_cards': 2, 'storybook': 2, 'guitar': 1},
       'canned': 2, 'water': 2, 'batteries': 1, 'mask_filter': 1, 'vitamins': 1, 'disinfectant': 1, 'duct_tape': 1, 'matches': 1, 'candles': 1,
+      'playing_cards': moraleW, 'storybook': moraleW, 'magazine': moraleW, 'guitar': (moraleW / 2).ceil(),
+      if (!s.has('chess_set')) 'chess_set': moraleW,
+      if (lowest < 30) 'photo_album': 4,
     };
+    if (pieces(s, 'canned') <= 4) needs['canned'] = 6;
+    if (pieces(s, 'water') <= 4) needs['water'] = 6;
+    if (!s.has('gas_mask')) needs['gas_mask'] = 4;
+    if (s.has('gas_mask') && pieces(s, 'mask_filter') == 0) needs['mask_filter'] = 4;
+    if (sick && pieces(s, 'first_aid_kit') == 0) needs['first_aid_kit'] = 3;
+    if (sick) needs['fever_pills'] = 3;
+    if (s.has('flashlight') && pieces(s, 'batteries') == 0) needs['batteries'] = 3;
+    if (s.n('candles') == 0 && s.flags['lamp'] != true) needs['candles'] = 3;
     final v = r.pick(visitors);
     for (var tries = 0; tries < 8; tries++) {
       final get = _weighted(needs);

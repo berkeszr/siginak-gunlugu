@@ -8,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// "Tam sürümü aç" düğmesi ödeme almadan kilidi açar (web demosu ve test için).
 class Premium extends ChangeNotifier {
   /// Bu günün gecesinden sonra devam etmek için tam sürüm gerekir.
-  static const paywallDay = 10;
+  static const paywallDay = 5;
   static const testMode = true;
 
   bool unlocked = false;
@@ -30,6 +30,13 @@ class Premium extends ChangeNotifier {
   }
 
   bool tipSeen(String id) => _tips.contains(id);
+
+  /// Tanıtım yeniden izlenince oyun içi ipuçları da baştan gösterilir.
+  void resetTips() {
+    _tips.clear();
+    _prefs?.setStringList('tips_seen', const []);
+    notifyListeners();
+  }
 
   void seeTip(String id) {
     _tips.add(id);

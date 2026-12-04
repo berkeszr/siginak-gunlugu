@@ -4,6 +4,7 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'game_screen.dart';
+import 'onboarding.dart';
 import 'store.dart';
 import 'texts.dart';
 import 'ui_common.dart';
@@ -112,6 +113,8 @@ class GameHome extends StatelessWidget {
                     Expanded(child: Text(t, style: TextStyles.body)),
                   ]),
                 ),
+              const SizedBox(height: 8),
+              SecondaryButton(lang.pick('Tanıtımı yeniden izle', 'Watch the intro again'), icon: Icons.slideshow_outlined, onPressed: () => OnboardingScreen.replayFrom(context)),
             ]),
           ),
         ]);

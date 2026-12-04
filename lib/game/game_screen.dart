@@ -53,7 +53,7 @@ class GameScreen extends StatelessWidget {
                 image: s.expeditions.isNotEmpty ? gameImage('expedition') : Images.bunker,
                 button: s.ending != null ? lang.pick('Sonu gör', 'See the ending') : lang.pick('Gün ${s.day + 1}', 'Day ${s.day + 1}'),
                 onNext: () async {
-                  // Gün 10 sonunda yumuşak paywall: kilit açılmazsa kayıt korunur, oyuncu ana ekrana döner.
+                  // Demo sonu (Premium.paywallDay) yumuşak paywall: kilit açılmazsa kayıt korunur, oyuncu ana ekrana döner.
                   if (s.ending == null && premium.needsPaywall(s.day)) {
                     if (!await PaywallScreen.open(context, g)) return;
                   }

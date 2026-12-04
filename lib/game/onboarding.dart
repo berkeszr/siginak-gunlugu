@@ -7,7 +7,14 @@ import 'premium.dart';
 
 /// İlk açılışta bir kez gösterilen 3 karelik tanıtım. Hesap açma yok.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  /// true ise ana ekrandan yeniden açılmıştır: bitince geri döner, ipuçlarını sıfırlar.
+  final bool replay;
+  const OnboardingScreen({super.key, this.replay = false});
+
+  static Future<void> replayFrom(BuildContext context) {
+    premium.resetTips();
+    return Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OnboardingScreen(replay: true)));
+  }
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
@@ -41,6 +48,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_page < _pages.length - 1) {
       _pc.nextPage(duration: Motion.of(context, Motion.medium), curve: Motion.curve);
     } else {
+      _finish();
+    }
+  }
+
+  void _finish() {
+    if (widget.replay) {
+      Navigator.of(context).maybePop();
+    } else {
       premium.finishOnboarding();
     }
   }
@@ -57,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                   child: Row(children: [
-                    TextButton(onPressed: premium.finishOnboarding, child: Text(lang.pick('Atla', 'Skip'), style: TextStyles.bodyDim)),
+                    TextButton(onPressed: _finish, child: Text(lang.pick('Atla', 'Skip'), style: TextStyles.bodyDim)),
                     const Spacer(),
                     const LangToggle(),
                   ]),
