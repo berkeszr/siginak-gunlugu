@@ -54,7 +54,7 @@ String itemCount(GameState s, String id) {
   return '×$n';
 }
 
-String charImage(String id) => id == 'emir' ? '' : Images.character(id);
+String charImage(String id) => Images.character(id); // char_emir.jpg dahil
 
 /// Kompakt aile şeridi: sağlık, akıl sağlığı, açlık/susuzluk.
 class FamilyStrip extends StatelessWidget {
