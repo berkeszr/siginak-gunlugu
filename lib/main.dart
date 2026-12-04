@@ -7,6 +7,8 @@ import 'theme.dart';
 import 'screens/shell.dart';
 import 'config.dart';
 import 'game/store.dart';
+import 'game/premium.dart';
+import 'game/onboarding.dart';
 
 export 'theme.dart';
 
@@ -20,6 +22,7 @@ Future<void> main() async {
   lang.addListener(() => prefs.setString('lang', lang.value));
   api = GameApi();
   await gameStore.load();
+  await premium.load();
   runApp(const BunkerApp());
 }
 
@@ -33,7 +36,8 @@ class BunkerApp extends StatelessWidget {
         title: lang.t('app_title'),
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: const AppShell(),
+        // İlk açılışta tanıtım, sonra uygulama
+        home: ListenableBuilder(listenable: premium, builder: (_, __) => premium.onboarded ? const AppShell() : const OnboardingScreen()),
       ),
     );
   }

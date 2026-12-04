@@ -4,6 +4,9 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'engine.dart';
+import 'onboarding.dart';
+import 'paywall.dart';
+import 'premium.dart';
 import 'scavenge.dart';
 import 'store.dart';
 import 'texts.dart';
@@ -47,7 +50,13 @@ class GameScreen extends StatelessWidget {
                 lines: s.night.isEmpty ? [const T('Sakin bir gece.', 'A quiet night.')] : s.night,
                 image: Images.bunker,
                 button: s.ending != null ? lang.pick('Sonu gör', 'See the ending') : lang.pick('Gün ${s.day + 1}', 'Day ${s.day + 1}'),
-                onNext: () => gameStore.act((g) => g.nextDay()),
+                onNext: () async {
+                  // Gün 10 sonunda yumuşak paywall: kilit açılmazsa kayıt korunur, oyuncu ana ekrana döner.
+                  if (s.ending == null && premium.needsPaywall(s.day)) {
+                    if (!await PaywallScreen.open(context, g)) return;
+                  }
+                  gameStore.act((g) => g.nextDay());
+                },
               ),
             _ => _End(g),
           };
@@ -169,6 +178,7 @@ class _ScavengeState extends State<_Scavenge> {
     final min = g.minutesLeft;
     final wide = MediaQuery.sizeOf(context).width >= 900;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      const TipBanner('scavenge', Tips.scavenge),
       Text(lang.up(lang.pick('Son dakikalar', 'The last minutes')), style: TextStyles.title),
       const SizedBox(height: 10),
       _TimeBar(min),
@@ -335,6 +345,7 @@ class _MorningState extends State<_Morning> {
     final foodLeft = g.foodAvailable() - food.length;
     final waterLeft = s.n('water') - water.length;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      const TipBanner('morning', Tips.morning),
       PaperCard(s.morning, heading: lang.up(lang.pick('Sabah', 'Morning'))),
       const SizedBox(height: 14),
       FamilyStrip(s),
@@ -419,6 +430,7 @@ class _Event extends StatelessWidget {
     final e = g.event;
     final opts = g.options;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      const TipBanner('event', Tips.event),
       ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2, child: BdImage(eventImage(e.id), placeholder: e.title.v, alignment: const Alignment(0, -0.4)))),
       const SizedBox(height: 14),
       Text(e.title.v, style: TextStyles.title),
@@ -508,6 +520,7 @@ class _Evening extends StatelessWidget {
     final s = g.s;
     final log = (s.flags['dayLog'] as List).map((t) => T.fromJson(t as Map)).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      const TipBanner('evening', Tips.evening),
       Text(lang.up(lang.pick('Akşam', 'Evening')), style: TextStyles.title),
       const SizedBox(height: 4),
       Text(lang.pick('Günü bitirmeden önce aileyle ilgilen: moral, tedavi, keşif, tezgâh.', 'Before the day ends, look after the family: morale, care, scavenging, workbench.'), style: TextStyles.bodyDim),
