@@ -89,10 +89,36 @@ class Ending {
 
 const endings = <String, Ending>{
   'rescued': Ending(T('Kurtarılış', 'Rescued'), T('Konvoyun farları kapağın aralığından içeri doldu. Kemal "Dedeme söyleyin, sığınağı işe yaradı," dedi. Can, Havuç\'u ilk araca bindirdi.', 'The convoy\'s headlights poured through the hatch. Kemal said, "Tell Grandpa his bunker worked." Can put Carrot on the first truck.'), good: true),
+  'rescued_losses': Ending(T('Geç Gelen Işık', 'Late Light'), T('Konvoyun farları kapağın aralığından içeri doldu. Araca binerken biri dönüp boş ranzaya son bir kez baktı. Kurtulmuşlardı. Hepsi değil.', 'The convoy\'s headlights poured through the hatch. Climbing aboard, someone turned for one last look at the empty bunk. They were saved. Not all of them.')),
   'our_way': Ending(T('Kendi Yolumuz', 'Our Own Way'), T('Kırkıncı gün kapak açıldı. Sis inceydi. Aydın ailesi merdivenden tek tek çıktı; herkes biraz daha zayıf, biraz daha garip, ama hepsi aklı başında.', 'On day forty the hatch opened. The fog was thin. The Aydıns climbed out one by one: thinner, stranger, but all of them still themselves.'), good: true),
-  'our_way_losses': Ending(T('Kırk Gün', 'Forty Days'), T('Kırk gün doldu. Kapak açıldı. Ama sığınaktan çıkanlar, girenlerden azdı.', 'Forty days passed. The hatch opened. But fewer came out than went in.')),
+  'all_scarred': Ending(T('Hepimiz, Bir Şekilde', 'All of Us, Somehow'), T('Kırkıncı gün kapak açıldı. Sayım tuttu: kimse eksik değildi. Ama biri hâlâ havalandırma borusuyla konuşuyordu ve kimse sözünü kesmeye cesaret edemedi.', 'On day forty the hatch opened. The headcount was right: nobody missing. But one of them was still chatting with the vent pipe, and nobody dared interrupt.'), good: true),
+  'our_way_losses': Ending(T('Boş Sandalye', 'The Empty Chair'), T('Kırk gün doldu. Kapak açıldı. Merdivende herkes alışkanlıkla birini bekledi. O gelmedi. Ötekiler gün ışığına birbirine tutunarak çıktı.', 'Forty days passed. The hatch opened. On the ladder, out of habit, everyone waited for one more. They didn\'t come. The rest stepped into the daylight holding on to each other.')),
+  'few': Ending(T('Kırk Gün', 'Forty Days'), T('Kırk gün doldu. Kapak açıldı. Sığınaktan çıkanlar, girenlerden çok azdı. Kimse güneşe bakmadı; birbirlerine baktılar.', 'Forty days passed. The hatch opened. Far fewer came out than went in. Nobody looked at the sun; they looked at each other.')),
+  'last_one': Ending(T('Tek Kalan', 'The Last One'), T('Kırkıncı gün kapak açıldı. Merdivenden tek bir kişi çıktı. Havalandırma borusu arkasından şarkı söyledi; bu sefer katılan olmadı.', 'On day forty the hatch opened. One person climbed out. Behind them the vent pipe sang; this time nobody joined in.')),
   'separation': Ending(T('Ayrılık', 'Separation'), T('Defne bir sabah yoktu. Günlüğün son sayfası yırtılmıştı. Belki bir gün, başka bir sığınakta, o sayfayı okuruz.', 'One morning Defne was gone. The last page of her diary was torn out. Maybe one day, in another bunker, we\'ll read that page.')),
-  'last_one': Ending(T('Tek Kalan', 'The Last One'), T('Sığınakta artık tek bir nefes vardı. Havalandırma borusu yine şarkı söyledi. Bu sefer katılan olmadı.', 'Only one person still breathed in the bunker. The vent pipe sang again. This time nobody joined in.')),
   'silence': Ending(T('Sessizlik', 'Silence'), T('Aylar sonra kapağı açan biri boş bir sığınak buldu: bir ranza, bir satranç tahtası, bir günlük ve tek gözlü bir tavşan.', 'Months later someone opened the hatch and found an empty bunker: a bunk, a chessboard, a diary, and a one-eyed rabbit.')),
   'crisis': Ending(T('Kriz', 'Breakdown'), T('Bir konserve yüzünden başladı, kimin sırasının olduğu yüzünden devam etti. Sabaha karşı herkes başka bir köşedeydi ve kimse kimseyle konuşmuyordu. Sığınak hâlâ ayaktaydı. Aile değil.', 'It started over a can and carried on over whose turn it was. By dawn everyone sat in a different corner, speaking to no one. The bunker still stood. The family didn\'t.')),
 };
+
+/// Tek Kalan sonunda, kalan kişiye özel kapanış cümlesi.
+T lastOneLine(String id) => switch (id) {
+      'kemal' => const T('Kemal alet çantasını da yanına aldı. Dışarıda tamir edilecek çok şey vardı.', 'Kemal took the toolbox with him. There was a lot to fix out there.'),
+      'selin' => const T('Selin hırkasını düzeltti ve hastanenin yolunu tuttu. Birilerinin ona ihtiyacı vardı.', 'Selin straightened her cardigan and set off for the hospital. Someone out there needed her.'),
+      'defne' => const T('Defne günlüğün yeni bir sayfasını açtı ve yazdı: "Gün kırk bir."', 'Defne opened a fresh page of the diary and wrote: "Day forty-one."'),
+      'can' => const T('Can, Havuç\'u sıkıca tuttu. Bahçe kapısında bir komşu ona elini uzattı.', 'Can held Carrot tight. At the garden gate a neighbour reached out a hand to him.'),
+      'emir' => const T('Emir belediye binasına doğru yürüdü. Babası hâlâ orada bekliyordu.', 'Emir walked towards the town hall. His father was still waiting there.'),
+      _ => const T('', ''),
+    };
+
+/// Son ekranındaki metin; Tek Kalan'da kalan kişinin cümlesi eklenir.
+T endingText(Game g) {
+  final e = endings[g.s.ending] ?? endings['silence']!;
+  if (g.s.ending == 'last_one') {
+    final a = g.s.alive.toList();
+    if (a.isNotEmpty) {
+      final x = lastOneLine(a.first.id);
+      return T('${e.text.tr} ${x.tr}', '${e.text.en} ${x.en}');
+    }
+  }
+  return e.text;
+}

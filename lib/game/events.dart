@@ -617,12 +617,12 @@ final _all = <Ev>[
       (g) => [
             Opt('A', const T('İşaret fişeğini at', 'Fire the flare'), (g) {
               g.s.take('flare');
-              g.s.ending = 'rescued';
+              g.s.ending = g.rescueEnding();
               g.say(const T('Kırmızı bir ışık sisi yırttı. Motorlar durdu.', 'A red light tore through the fog. The engines stopped.'));
             }, req: (g) => g.s.n('flare') > 0, hint: const T('İşaret fişeği', 'Signal flare')),
             Opt('B', const T('Fenerle işaret ver', 'Signal with the flashlight'), (g) {
               g.s.take('batteries');
-              g.s.ending = 'rescued';
+              g.s.ending = g.rescueEnding();
               g.say(const T('Kısa, uzun, kısa. Bir far iki kez yanıp söndü.', 'Short, long, short. A headlight blinked twice.'));
             }, req: (g) => g.lightAvailable, hint: const T('Fener ve pil', 'Flashlight and batteries')),
             Opt('C', const T('Saklan', 'Stay hidden'), (g) { g.sanityAll(-10); g.say(const T('Motor sesleri uzaklaştı. Kimse konuşmadı.', 'The engines faded. Nobody spoke.')); }),

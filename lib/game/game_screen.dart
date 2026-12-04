@@ -943,19 +943,32 @@ class _End extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = g.s;
     final e = endings[s.ending] ?? endings['silence']!;
-    final alive = s.chars.values.where((c) => c.alive).map((c) => nameOf(c.id).v).toList();
+    final members = g.members;
+    final alive = members.where((c) => c.alive).map((c) => nameOf(c.id).v).toList();
+    final lost = g.lost.map((c) => nameOf(c.id).v).toList();
+    final emirLeft = s.flags['emirLeft'] == true;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
       ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2, child: BdImage(gameImage(e.good ? 'ending_good' : 'ending_quiet')))),
       const SizedBox(height: 16),
       Text(lang.up(e.title.v), style: TextStyles.display.copyWith(color: e.good ? Palette.ochre : Palette.paper)),
       const SizedBox(height: 12),
-      PaperCard([e.text]),
+      PaperCard([endingText(g)]),
       const SizedBox(height: 16),
       BdCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(lang.pick('Dayanılan gün: ${s.day} / ${Game.lastDay}', 'Days survived: ${s.day} / ${Game.lastDay}'), style: TextStyles.heading.copyWith(fontSize: 16)),
           const SizedBox(height: 4),
+          Text(lang.pick('Hayatta kalan: ${alive.length} / ${members.length}', 'Survived: ${alive.length} / ${members.length}'), style: TextStyles.heading.copyWith(fontSize: 16)),
+          const SizedBox(height: 4),
           Text(lang.pick('Hayatta kalanlar: ', 'Survivors: ') + (alive.isEmpty ? '—' : alive.join(', ')), style: TextStyles.body),
+          if (lost.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(lang.pick('Kaybedilenler: ', 'Lost: ') + lost.join(', '), style: TextStyles.bodyDim),
+          ],
+          if (emirLeft) ...[
+            const SizedBox(height: 2),
+            Text(lang.pick('Emir babasıyla gitti.', 'Emir left with his father.'), style: TextStyles.bodyDim),
+          ],
         ]),
       ),
       const SizedBox(height: 18),

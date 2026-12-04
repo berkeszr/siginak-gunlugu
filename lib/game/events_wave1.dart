@@ -72,6 +72,7 @@ final wave1 = <Ev>[
       (g) => [
             Opt('A', const T('Emir babasıyla gitsin', 'Emir goes with his father'), (g) {
               g.s.chars['emir']?.gone = true;
+              g.s.flags['emirLeft'] = true;
               g.sanityAll(10);
               g.sanity('can', -5);
               g.gain('canned', 4); g.gain('first_aid_kit', 3);

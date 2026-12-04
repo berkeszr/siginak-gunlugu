@@ -115,7 +115,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   for (final (icon, tr, en) in const [
                     (Icons.calendar_month, '40. güne kadar oyna', 'Play all the way to day 40'),
                     (Icons.auto_stories, '120 olay, 8 hikâye zinciri', '120 events, 8 story chains'),
-                    (Icons.flag, '7 farklı son', '7 different endings'),
+                    (Icons.flag, '10 farklı son', '10 different endings'),
                     (Icons.block, 'Reklam yok, abonelik yok: tek seferlik ödeme', 'No ads, no subscription: pay once'),
                   ])
                     Padding(

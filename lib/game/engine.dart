@@ -758,6 +758,13 @@ class Game {
     for (final o in s.alive) {
       o.addSanity(-30);
     }
+    // Ölüm oyunu bitirmez; kalanlar devam eder.
+    final left = s.alive.length;
+    if (left == 1) {
+      say(const T('Sığınakta artık tek kişi kaldı.', 'Only one person is left in the bunker.'));
+    } else if (left > 1) {
+      say(T('Sığınakta artık $left kişi var.', '$left people are left in the bunker.'));
+    }
   }
 
   void _spread(int d) {
@@ -873,18 +880,37 @@ class Game {
     }
   }
 
+  /// Sığınağa girenler (Emir katıldıysa o da). Babasıyla giden Emir kayıp sayılmaz.
+  List<Char> get members => s.chars.values.where((c) => !(c.id == 'emir' && s.flags['emirLeft'] == true)).toList();
+
+  /// Ölenler, kaybolanlar ve ayrılanlar.
+  List<Char> get lost => members.where((c) => !c.alive).toList();
+
+  /// Konvoy sonu: herkes hayattaysa Kurtarılış, kayıp varsa Geç Gelen Işık.
+  String rescueEnding() => lost.isEmpty ? 'rescued' : 'rescued_losses';
+
+  /// 40. gün sonu, hayatta kalan sayısına göre.
+  String _fortyEnding() {
+    final alive = s.alive.toList();
+    if (alive.isEmpty) return 'silence';
+    if (alive.length == 1) return 'last_one';
+    final l = lost.length;
+    if (l == 0) return alive.any((c) => c.crisis) ? 'all_scarred' : 'our_way';
+    if (l == 1) return 'our_way_losses';
+    return 'few';
+  }
+
   void _checkEnding(int d) {
     if (s.ending != null) return;
     final alive = s.alive.toList();
     final waiting = s.pending.any((p) => p['kind'] == 'missing_return');
+    // Tek kişi kalınca oyun bitmez; son, 40. günde hayatta kalan sayısına göre belirlenir.
     if (alive.isEmpty && !waiting) {
       s.ending = 'silence';
-    } else if (alive.length == 1 && !waiting && s.expeditions.isEmpty) {
-      s.ending = 'last_one';
     } else if (s.present.where((c) => c.crisis).length >= 2) {
       s.ending = 'crisis';
     } else if (d >= lastDay) {
-      s.ending = alive.length >= 3 && !alive.any((c) => c.crisis) ? 'our_way' : 'our_way_losses';
+      s.ending = _fortyEnding();
     }
   }
 }
