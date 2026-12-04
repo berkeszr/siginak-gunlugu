@@ -96,7 +96,14 @@ class CharChip extends StatelessWidget {
           Text(nameOf(c.id).v, style: TextStyles.label.copyWith(color: Palette.paper, letterSpacing: 0.4), maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(c.away ? lang.pick('Dışarıda', 'Away') : healthName(c).v, style: TextStyles.label.copyWith(color: c.away ? Palette.paperDim : hc, fontSize: 11, letterSpacing: 0)),
           if (c.alive) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
+            Row(children: [
+              Expanded(
+                child: Text(lang.pick('Akıl sağlığı', 'Sanity'), style: TextStyles.label.copyWith(fontSize: 9.5, letterSpacing: 0, color: Palette.paperDim), maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
+              ),
+              Text('${c.sanity}', style: TextStyles.label.copyWith(fontSize: 10, letterSpacing: 0, color: Palette.band(c.band))),
+            ]),
+            const SizedBox(height: 2),
             ClipRRect(
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(value: c.sanity / 100, minHeight: 5, color: Palette.band(c.band), backgroundColor: Palette.concreteDark),

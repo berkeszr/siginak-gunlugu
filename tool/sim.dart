@@ -4,6 +4,7 @@ import '../lib/game/engine.dart';
 import '../lib/game/events.dart';
 import '../lib/game/texts.dart';
 import '../lib/game/scavenge.dart';
+import '../lib/game/offers.dart';
 
 final stat = <String, int>{};
 void main(List<String> args) {
@@ -60,6 +61,7 @@ void main(List<String> args) {
 
 void botEvening(Game g, Rng bot) {
   final s = g.s;
+  if (g.offer != null) g.resolveOffer(g.canAffordOffer ? 'accept' : 'decline');
   for (final c in s.present.toList()) {
     if (c.level >= 2) {
       if (g.cannotTreat(c.id, 'kit') == null) { g.treat(c.id, 'kit'); }
@@ -89,7 +91,7 @@ void botEvening(Game g, Rng bot) {
     stat['send: $why'] = (stat['send: $why'] ?? 0) + 1;
   }
   for (final id in ['defne', 'kemal', 'selin', 'can']) {
-    if (g.cannotSend(id) == null && s.chars[id]!.sanity > 25) {
+    if (g.cannotSend(id) == null && g.masked && s.chars[id]!.sanity > 25) {
       g.sendExpedition(id, sickAny && s.n('first_aid_kit') == 0 ? 'pharmacy' : (s.n('radio') == 0 && id == 'kemal' ? 'hardware' : loc));
       break;
     }

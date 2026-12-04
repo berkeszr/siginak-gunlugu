@@ -1,6 +1,7 @@
 // Sığınak Günlüğü — telefonda çalışan oyun motoru.
 // Kurallar: proje dosyası Bölüm 5–7, sayılar Bölüm 11c (denge paketi) ile güncel.
 import 'core.dart';
+import 'offers.dart';
 import 'items.dart';
 import 'events.dart';
 import 'texts.dart';
@@ -180,6 +181,7 @@ class Game {
     s.eventUses[id] = (s.eventUses[id] ?? 0) + 1;
     s.eventLast[id] = s.day;
     events[id]!.prepare?.call(this);
+    rollOffer(); // akşam kapıya takasçı gelebilir (offers.dart)
     s.morning = List.of(_out);
     s.phase = 'morning';
   }
@@ -499,10 +501,17 @@ class Game {
     if (c.id == 'emir') return const T('Emir dışarı çıkamaz.', 'Emir can\'t go out.');
     if (c.id == 'can' && s.day < 15) return const T('Can 15. günden önce dışarı çıkamaz.', 'Can can\'t go out before day 15.');
     if (c.level >= 2) return const T('Bu hâlde dışarı çıkamaz.', 'Too unwell to go out.');
-    if (!s.has('gas_mask')) return const T('Gaz maskesi yok.', 'No gas mask.');
-    if (s.n('mask_filter') < 1) return const T('Maske filtresi kalmadı.', 'No mask filters left.');
+    // Maskesiz de çıkılabilir; hastalanma riski yüksektir (bkz. [masked], _returnFrom).
     return null;
   }
+
+  /// Keşfe gaz maskesi ve filtreyle çıkılabiliyor mu? Değilse maskesiz çıkılır.
+  bool get masked => s.has('gas_mask') && s.n('mask_filter') > 0;
+
+  /// Maskesiz keşifte ek risk: enfekte sonucu +[noMaskInfected] puan,
+  /// diğer dönüşlerde de [noMaskSick] ihtimalle hastalanma (toplam yaklaşık yarı yarıya).
+  static const noMaskInfected = 20;
+  static const noMaskSick = 0.3;
 
   List<T> sendExpedition(String id, String loc, {int bonus = 10}) {
     _out.clear();
@@ -517,15 +526,20 @@ class Game {
   bool startTrip(String id, String loc, {int bonus = 10}) {
     if (cannotSend(id) != null) return false;
     final c = s.chars[id]!;
-    s.take('mask_filter');
-    s.take('gas_mask');
+    final mask = masked;
+    if (mask) {
+      s.take('mask_filter');
+      s.take('gas_mask');
+    }
     final hazmat = s.take('hazmat_suit');
     var dur = r.range(1, 3);
     if (id == 'defne') dur = (dur - 1).clamp(1, 3);
     c.away = true;
-    s.expeditions.add({'char': id, 'loc': loc, 'back': s.day + dur, 'hazmat': hazmat, 'bonus': bonus, 'start': s.day});
+    s.expeditions.add({'char': id, 'loc': loc, 'back': s.day + dur, 'hazmat': hazmat, 'bonus': bonus, 'start': s.day, 'nomask': !mask});
     final l = locationOf(loc);
-    say(T('${nameOf(id).tr} maskeyi taktı ve ${l.name.tr} için kapaktan çıktı.', '${nameOf(id).en} put on the mask and climbed out, heading for the ${l.name.en.toLowerCase()}.'));
+    say(mask
+        ? T('${nameOf(id).tr} maskeyi taktı ve ${l.name.tr} için kapaktan çıktı.', '${nameOf(id).en} put on the mask and climbed out, heading for the ${l.name.en.toLowerCase()}.')
+        : T('${nameOf(id).tr} maskesizdi. Ağzına ıslak bir bez bağladı ve ${l.name.tr} için kapaktan çıktı.', '${nameOf(id).en} had no mask. A wet cloth over the mouth, out through the hatch towards the ${l.name.en.toLowerCase()}.'));
     if (s.has('walkie')) say(T('Telsiz: Gün ${s.day + dur} dönüş.', 'Walkie: back on day ${s.day + dur}.'));
     return true;
   }
@@ -536,6 +550,8 @@ class Game {
     final nm = nameOf(c.id);
     var loot = 50, inj = 20, inf = 10 + l.infected, miss = 5 + l.missing;
     if (e['hazmat'] == true) inf -= 5;
+    final noMask = e['nomask'] == true;
+    if (noMask) inf += noMaskInfected;
     if (s.has('walkie')) miss -= 2;
     if (s.n('map') > 0) loot += 10;
     if (c.id == 'defne') loot += 10;
@@ -559,7 +575,7 @@ class Game {
       return;
     }
     c.away = false;
-    s.add('gas_mask', 1);
+    if (!noMask) s.add('gas_mask', 1);
     if (e['hazmat'] == true) s.add('hazmat_suit', 1);
     c.addSanity(e['bonus'] as int);
     say(T('${nm.tr} ${l.name.tr} keşfinden döndü.', '${nm.en} came back from the ${l.name.en.toLowerCase()}.'));
@@ -573,7 +589,12 @@ class Game {
       if (outcome == 'hurt') sicken(c, ail: 'injured');
     } else if (outcome == 'empty') {
       say(const T('Eli boştu. Her şey çoktan alınmıştı.', 'Empty-handed. Everything was already gone.'));
-    } else {
+    }
+    if (noMask && outcome != 'infected' && c.level < 2 && r.chance(noMaskSick)) {
+      sicken(c);
+      say(T('Gri sis ${nm.tr} üzerinde iz bıraktı: ateşi çıktı.', 'The grey fog left its mark on ${nm.en}: a fever came on.'));
+    }
+    if (outcome == 'infected') {
       sicken(c);
       say(T('${nm.tr} kapaktan inerken öksürüyordu.', '${nm.en} was coughing on the way down the ladder.'));
       force('E12', {'char': c.id});
@@ -584,6 +605,7 @@ class Game {
   void endDay() {
     _out.clear();
     final d = s.day;
+    s.flags.remove('offer'); // cevaplanmayan takas teklifi geçer
     for (final t in (s.flags['dayLog'] as List)) {
       _out.add(T.fromJson(t as Map));
     }

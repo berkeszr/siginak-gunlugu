@@ -4,6 +4,7 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'engine.dart';
+import 'offers.dart';
 import 'onboarding.dart';
 import 'paywall.dart';
 import 'premium.dart';
@@ -670,6 +671,10 @@ class _Evening extends StatelessWidget {
       Text(lang.pick('Günü bitirmeden önce aileyle ilgilen: moral, tedavi, keşif, tezgâh.', 'Before the day ends, look after the family: morale, care, scavenging, workbench.'), style: TextStyles.bodyDim),
       const SizedBox(height: 12),
       FamilyStrip(s),
+      if (g.offer != null) ...[
+        const SizedBox(height: 14),
+        _OfferCard(g),
+      ],
       const SizedBox(height: 14),
       LayoutBuilder(builder: (context, box) {
         final w = (box.maxWidth - 10) / 2;
@@ -687,10 +692,10 @@ class _Evening extends StatelessWidget {
           _ActionTile(Icons.hiking, lang.pick('Keşif', 'Scavenge'),
               away > 0
                   ? lang.pick('$away kişi dışarıda', '$away out scavenging')
-                  : !s.has('gas_mask')
-                      ? lang.pick('Gaz maskesi yok', 'No gas mask')
+                  : !g.masked
+                      ? lang.pick('Maskesiz: hastalanma riski', 'No mask: risk of illness')
                       : lang.pick('Filtre: ${s.n('mask_filter')} keşif', 'Filters: ${s.n('mask_filter')} trips'),
-              () => _sheet(context, _ExpeditionSheet(g)), active: away == 0 && s.has('gas_mask') && s.n('mask_filter') > 0),
+              () => _sheet(context, _ExpeditionSheet(g)), active: away == 0),
           _ActionTile(Icons.handyman, lang.pick('Tezgâh', 'Workbench'),
               craftable > 0 ? lang.pick('$craftable tarif hazır', '$craftable recipes ready') : lang.pick('Malzeme eksik', 'Missing materials'),
               () => _sheet(context, _CraftSheet(g)), active: craftable > 0),
@@ -727,6 +732,82 @@ void _sheet(BuildContext context, Widget child) => showModalBottomSheet(
       showDragHandle: true,
       builder: (_) => ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8), child: child),
     );
+
+/// Akşam kapıya gelen takasçı: kim, ne istiyor, ne veriyor; Kabul / Pazarlık / Reddet.
+class _OfferCard extends StatelessWidget {
+  final Game g;
+  const _OfferCard(this.g);
+  @override
+  Widget build(BuildContext context) {
+    final o = g.offer!;
+    final v = g.visitorOf(o['v'] as String);
+    final give = o['give'] as String, get = o['get'] as String;
+    final ok = g.canAffordOffer;
+    final haggled = o['haggled'] == true;
+    Widget side(String label, String id, int q, Color c) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(color: c.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: c.withValues(alpha: 0.45))),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(lang.up(label), style: TextStyles.label.copyWith(color: c, fontSize: 11)),
+              const SizedBox(height: 4),
+              Row(children: [
+                Icon(itemIcon(id), size: 18, color: catColor(id)),
+                const SizedBox(width: 6),
+                Expanded(child: Text('$q ${itemName(id).v}', style: TextStyles.body.copyWith(fontWeight: FontWeight.w700))),
+              ]),
+              if (unitOf(id) > 1) Text('${q * unitOf(id)} ${items[id]!.unitName!.v}', style: TextStyles.bodyDim.copyWith(fontSize: 12)),
+            ]),
+          ),
+        );
+    void act(String how) => showLines(context, gameStore.act((g) => g.resolveOffer(how)));
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Palette.concreteLight,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.ochre.withValues(alpha: 0.55), width: 1.5),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.ochre.withValues(alpha: 0.16)),
+            child: const Icon(Icons.sensor_door_outlined, color: Palette.ochre),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(lang.up(lang.pick('Kapıda takas', 'Trade at the hatch')), style: TextStyles.label.copyWith(color: Palette.ochre)),
+              Text(v.name.v, style: TextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Text(v.intro.v, style: TextStyles.bodyDim.copyWith(fontStyle: FontStyle.italic)),
+        const SizedBox(height: 12),
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          side(lang.pick('Senden', 'You give'), give, o['giveQ'] as int, Palette.rust),
+          const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Icon(Icons.swap_horiz, color: Palette.paperDim)),
+          side(lang.pick('Sana', 'You get'), get, o['getQ'] as int, Palette.oliveLight),
+        ]),
+        if (!ok) ...[
+          const SizedBox(height: 8),
+          Text(lang.pick('Bu takas için elinizde yeterince yok.', 'You don\'t have enough for this trade.'), style: TextStyles.bodyDim.copyWith(color: Palette.crisis, fontSize: 13)),
+        ],
+        const SizedBox(height: 12),
+        PrimaryButton(lang.pick('Kabul et', 'Accept'), icon: Icons.handshake_outlined, onPressed: ok ? () => act('accept') : null),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(child: SecondaryButton(haggled ? lang.pick('Pazarlık bitti', 'No more haggling') : lang.pick('Pazarlık et', 'Haggle'), icon: Icons.forum_outlined, onPressed: haggled ? null : () => act('haggle'))),
+          const SizedBox(width: 8),
+          Expanded(child: SecondaryButton(lang.pick('Reddet', 'Decline'), icon: Icons.close, onPressed: () => act('decline'))),
+        ]),
+      ]),
+    );
+  }
+}
 
 /// Akşam eylem kartı: ikon, başlık, durum satırı; yapılacak bir şey yoksa sönük.
 class _ActionTile extends StatelessWidget {
@@ -954,7 +1035,25 @@ class _ExpeditionSheetState extends State<_ExpeditionSheet> {
     final s = g.s;
     final ids = s.chars.values.where((c) => c.alive).map((c) => c.id).toList();
     return _SheetFrame(lang.pick('Keşfe gönder', 'Send out scavenging'), [
-      Text(lang.pick('Gaz maskesi ve bir filtre kullanılır. 1–3 gün sürer. Kalan filtre: ${s.n('mask_filter')} keşif.', 'Uses the gas mask and one filter. Takes 1–3 days. Filters left: ${s.n('mask_filter')} trips.'), style: TextStyles.bodyDim),
+      if (g.masked)
+        Text(lang.pick('Gaz maskesi ve bir filtre kullanılır. 1–3 gün sürer. Kalan filtre: ${s.n('mask_filter')} keşif.', 'Uses the gas mask and one filter. Takes 1–3 days. Filters left: ${s.n('mask_filter')} trips.'), style: TextStyles.bodyDim)
+      else
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: Palette.crisis.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: Palette.crisis.withValues(alpha: 0.5))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.masks_outlined, color: Palette.crisis),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                !s.has('gas_mask')
+                    ? lang.pick('Gaz maskesi yok. Maskesiz gidilebilir ama dönen kişi yaklaşık yarı yarıya hastalanır. 1–3 gün sürer.', 'No gas mask. You can go without one, but whoever goes has roughly a coin-flip chance of falling ill. Takes 1–3 days.')
+                    : lang.pick('Filtre kalmadı. Maskesiz gidilebilir ama dönen kişi yaklaşık yarı yarıya hastalanır. 1–3 gün sürer.', 'No filters left. You can go without, but whoever goes has roughly a coin-flip chance of falling ill. Takes 1–3 days.'),
+                style: TextStyles.body.copyWith(fontSize: 13),
+              ),
+            ),
+          ]),
+        ),
       const SizedBox(height: 10),
       if (who == null)
         for (final id in ids)
