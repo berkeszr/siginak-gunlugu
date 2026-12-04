@@ -1,0 +1,115 @@
+// Denge simülasyonu: basit bir bot binlerce oyun oynar. Çalıştır: dart run tool/sim.dart [oyun]
+import 'dart:convert';
+import '../lib/game/engine.dart';
+import '../lib/game/events.dart';
+import '../lib/game/texts.dart';
+import '../lib/game/scavenge.dart';
+
+final stat = <String, int>{};
+void main(List<String> args) {
+  final n = args.isEmpty ? 2000 : int.parse(args.first);
+  final endCount = <String, int>{};
+  final evCount = <String, int>{};
+  var days = 0, rescueInfo = 0;
+  for (var i = 0; i < n; i++) {
+    var g = Game.newGame(i * 7919 + 13);
+    final bot = Rng(i + 99);
+    g.startScavenge();
+    botScavenge(g);
+    var guard = 0;
+    while (g.s.phase != 'ended' && guard++ < 60) {
+      // kayıt/yükleme her gün denenir
+      g = Game(GameState.fromJson(jsonDecode(jsonEncode(g.s.toJson())) as Map));
+      evCount[g.s.eventId!] = (evCount[g.s.eventId!] ?? 0) + 1;
+      final r = g.suggestRation();
+      g.applyRation(r.food, r.water);
+      final ok = g.options.where((o) => o.ok(g)).toList();
+      if (ok.isEmpty) throw 'no option ${g.s.eventId} day ${g.day}';
+      g.choose(bot.pick(ok).key);
+      g.finishResult();
+      if (g.s.phase == 'ended') break;
+      botEvening(g, bot);
+      g.endDay();
+      for (final t in g.s.night) {
+        for (final k in ['açlıktan', 'susuzluktan', 'hastalandı', 'yaralandı', 'Kritik', 'Işık yoktu', 'dönmedi', 'Tuvalet', 'bozuldu', 'sıkıntıdan', 'keşfinden döndü', 'Eli boştu']) {
+          if (t.tr.contains(k)) stat[k] = (stat[k] ?? 0) + 1;
+        }
+        if (t.tr.contains('hırka') || t.tr.contains('Havuç, yastığın') || t.tr.contains('alet çantası açık') || t.tr.contains('yeni bir sayfa')) {
+          stat['ölüm'] = (stat['ölüm'] ?? 0) + 1;
+          stat['ölüm_günü'] = (stat['ölüm_günü'] ?? 0) + g.day;
+        }
+      }
+      if (g.day == 10) { stat['g10_food'] = (stat['g10_food'] ?? 0) + g.s.n('canned'); stat['g10_water'] = (stat['g10_water'] ?? 0) + g.s.n('water'); stat['g10_n'] = (stat['g10_n'] ?? 0) + 1; }
+      g.nextDay();
+    }
+    if (g.s.phase != 'ended') throw 'stuck';
+    endCount[g.s.ending!] = (endCount[g.s.ending!] ?? 0) + 1;
+    days += g.day;
+    rescueInfo += g.s.flags['rescue'] as int;
+  }
+  print('oyun: $n  ortalama gün: ${(days / n).toStringAsFixed(1)}  ort. kurtarma bilgisi: ${(rescueInfo / n).toStringAsFixed(2)}');
+  final keys = endCount.keys.toList()..sort((a, b) => endCount[b]!.compareTo(endCount[a]!));
+  for (final k in keys) {
+    print('  ${endings[k]!.title.tr.padRight(16)} ${(100 * endCount[k]! / n).toStringAsFixed(1)}%');
+  }
+  final ev = evCount.keys.toList()..sort();
+  print('olay sıklığı (oyun başına): ${ev.map((e) => '$e ${(evCount[e]! / n).toStringAsFixed(2)}').join(' · ')}');
+  print('olay sayısı: ${events.length}');
+  stat.forEach((k, v) => print('  $k: ${(v / n).toStringAsFixed(2)}'));
+}
+
+void botEvening(Game g, Rng bot) {
+  final s = g.s;
+  for (final c in s.present.toList()) {
+    if (c.level >= 2) {
+      if (g.cannotTreat(c.id, 'kit') == null) { g.treat(c.id, 'kit'); }
+      else if (g.cannotTreat(c.id, 'pills') == null) { g.treat(c.id, 'pills'); }
+      else if (g.cannotTreat(c.id, 'care') == null) { g.treat(c.id, 'care'); }
+    }
+  }
+  for (final it in List.of(s.broken)) {
+    if (g.cannotRepair(it) == null) g.repair(it);
+  }
+  for (final rc in Game.recipes.keys) {
+    if (g.cannotCraft(rc) == null) g.craft(rc);
+  }
+  final low = s.present.where((c) => c.sanity < 50).length;
+  if (low > 0) {
+    for (final it in ['playing_cards', 'guitar', 'storybook']) {
+      if (g.cannotUse(it) == null) { g.useItem(it, []); break; }
+    }
+  }
+  if (g.cannotUse('chess_set') == null && s.here('kemal') != null && s.here('defne') != null) g.useItem('chess_set', ['kemal', 'defne']);
+  final album = s.present.where((c) => c.sanity < 20).isNotEmpty;
+  if (album && g.cannotUse('photo_album') == null) g.useItem('photo_album', []);
+  final sickAny = s.present.any((c) => c.level >= 2);
+  final loc = s.n('water') < s.n('canned') ? 'houses' : 'market';
+  if (s.expeditions.isEmpty) {
+    final why = ['defne', 'kemal', 'selin'].map((id) => g.cannotSend(id)?.tr ?? 'OK').toSet().join(' / ');
+    stat['send: $why'] = (stat['send: $why'] ?? 0) + 1;
+  }
+  for (final id in ['defne', 'kemal', 'selin', 'can']) {
+    if (g.cannotSend(id) == null && s.chars[id]!.sanity > 25) {
+      g.sendExpedition(id, sickAny && s.n('first_aid_kit') == 0 ? 'pharmacy' : (s.n('radio') == 0 && id == 'kemal' ? 'hardware' : loc));
+      break;
+    }
+  }
+}
+
+const _val = {'canned': 10, 'water': 10, 'gas_mask': 30, 'mask_filter': 20, 'toolbox': 12, 'flashlight': 8, 'batteries': 8, 'first_aid_kit': 12, 'radio': 12, 'fever_pills': 5, 'candles': 5, 'camp_stove': 4, 'pasta': 4, 'chess_set': 4, 'playing_cards': 4, 'walkie': 4, 'padlock': 4, 'duct_tape': 4};
+
+void botScavenge(Game g) {
+  while (g.s.phase == 'scavenge') {
+    String? best; double bv = -1; List<int> bp = [];
+    for (final r in rooms) {
+      if (!g.canVisit(r.id)) continue;
+      final items = g.roomItems(r.id);
+      final idx = List<int>.generate(items.length, (i) => i)..sort((a, b) => (_val[items[b]['id']] ?? 2).compareTo(_val[items[a]['id']] ?? 2));
+      final pick = idx.take(handsPerTrip).toList();
+      final v = pick.fold<int>(0, (a, i) => a + (_val[items[i]['id']] ?? 2)) / r.cost;
+      if (v > bv) { bv = v; best = r.id; bp = pick; }
+    }
+    if (best == null) { g.finishScavenge(); break; }
+    g.takeFrom(best, bp);
+  }
+}
