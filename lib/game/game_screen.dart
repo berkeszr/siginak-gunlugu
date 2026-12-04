@@ -48,7 +48,7 @@ class GameScreen extends StatelessWidget {
             'night' => _Lines(
                 heading: lang.pick('Gece ${s.day}', 'Night ${s.day}'),
                 lines: s.night.isEmpty ? [const T('Sakin bir gece.', 'A quiet night.')] : s.night,
-                image: Images.bunker,
+                image: s.expeditions.isNotEmpty ? gameImage('expedition') : Images.bunker,
                 button: s.ending != null ? lang.pick('Sonu gör', 'See the ending') : lang.pick('Gün ${s.day + 1}', 'Day ${s.day + 1}'),
                 onNext: () async {
                   // Gün 10 sonunda yumuşak paywall: kilit açılmazsa kayıt korunur, oyuncu ana ekrana döner.
@@ -98,14 +98,49 @@ class GameScreen extends StatelessWidget {
 
 Ev event(Game g) => g.event;
 
-/// Şimdilik mevcut görseller; olay görselleri üretilince assets/game/ altına gelecek.
-String eventImage(String id) => switch (id) {
-      'E05' || 'E18' || 'E23' || 'E27' || 'E30' => Images.character('can'),
-      'E07' || 'E20' || 'E28' => Images.character('defne'),
-      'E24' || 'E32' => Images.character('selin'),
-      'E03' || 'E04' || 'E29' => Images.character('kemal'),
-      _ => Images.bunker,
-    };
+/// Olay görselleri (assets/game/, Higgsfield seedream_5_0_flash, 04_Oyun_Olaylari).
+/// Benzer olaylar ortak görsel kullanır; eşlemesi olmayan olay sığınak görseline düşer.
+const _imageOf = <String, String>{
+  'E01': 'e01', 'E05': 'e05', 'E13': 'e13', 'E72': 'e13',
+  'E14': 'e14', 'E39': 'e14', 'E78': 'e14', 'E95': 'e14', 'E96': 'e14', 'E113': 'e14',
+  'E02': 'knock', 'E25': 'knock', 'E32': 'knock', 'E84': 'knock', 'E114': 'knock',
+  'E22': 'parcel', 'E117': 'parcel',
+  'E03': 'rats',
+  'E04': 'vent', 'E50': 'vent', 'E56': 'vent', 'E91': 'vent', 'E94': 'vent', 'E112': 'vent',
+  'E06': 'radio', 'E55': 'radio', 'E63': 'radio', 'E64': 'radio', 'E82': 'radio', 'E83': 'radio', 'E109': 'radio',
+  'E07': 'defne_ladder', 'E40': 'defne_ladder', 'E41': 'defne_ladder', 'E86': 'defne_ladder',
+  'E08': 'chess', 'E30': 'chess', 'E90': 'chess', 'E103': 'chess',
+  'E09': 'emir', 'E35': 'emir', 'E36': 'emir',
+  'E67': 'kids_club', 'E68': 'kids_club', 'E69': 'kids_club', 'E111': 'kids_club',
+  'E10': 'leak', 'E53': 'leak', 'E81': 'leak',
+  'E11': 'night_dig', 'E70': 'night_dig', 'E97': 'night_dig',
+  'E12': 'quarantine', 'E85': 'quarantine',
+  'E15': 'cat', 'E65': 'cat', 'E66': 'cat',
+  'E16': 'drone',
+  'E17': 'cold',
+  'E18': 'search', 'E45': 'search', 'E61': 'search', 'E105': 'search',
+  'E19': 'argue', 'E49': 'argue', 'E58': 'argue',
+  'E20': 'cake', 'E46': 'cake', 'E80': 'cake', 'E89': 'cake', 'E104': 'cake',
+  'E21': 'walkie', 'E98': 'walkie',
+  'E23': 'grandpa', 'E37': 'grandpa', 'E38': 'grandpa', 'E101': 'grandpa',
+  'E24': 'selin', 'E43': 'selin', 'E47': 'selin', 'E73': 'selin', 'E93': 'selin', 'E116': 'selin',
+  'E26': 'bucket', 'E102': 'bucket',
+  'E27': 'nightmare', 'E48': 'nightmare',
+  'E28': 'guitar', 'E71': 'guitar',
+  'E29': 'kemal', 'E42': 'kemal', 'E75': 'kemal', 'E79': 'kemal', 'E100': 'kemal', 'E107': 'kemal',
+  'E31': 'convoy', 'E34': 'convoy', 'E60': 'convoy', 'E87': 'convoy',
+  'E54': 'dog',
+  'E33': 'stranger_girl',
+  'E44': 'phone', 'E52': 'phone', 'E110': 'phone', 'E118': 'phone',
+  'E51': 'neighbour', 'E76': 'neighbour', 'E77': 'neighbour',
+  'E74': 'wall_art', 'E92': 'wall_art',
+  'E57': 'sky', 'E59': 'sky', 'E62': 'sky', 'E88': 'sky', 'E106': 'sky', 'E108': 'sky',
+  'E115': 'last_night', 'E119': 'last_night',
+  'E99': 'map',
+};
+
+String gameImage(String key) => 'assets/game/$key.jpg';
+String eventImage(String id) => _imageOf[id] == null ? Images.bunker : gameImage(_imageOf[id]!);
 
 class _TopBar extends StatelessWidget {
   final Game g;
@@ -178,6 +213,8 @@ class _ScavengeState extends State<_Scavenge> {
     final min = g.minutesLeft;
     final wide = MediaQuery.sizeOf(context).width >= 900;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2.4, child: BdImage(gameImage('scavenge'), alignment: const Alignment(0, -0.3)))),
+      const SizedBox(height: 12),
       const TipBanner('scavenge', Tips.scavenge),
       Text(lang.up(lang.pick('Son dakikalar', 'The last minutes')), style: TextStyles.title),
       const SizedBox(height: 10),
@@ -908,7 +945,7 @@ class _End extends StatelessWidget {
     final e = endings[s.ending] ?? endings['silence']!;
     final alive = s.chars.values.where((c) => c.alive).map((c) => nameOf(c.id).v).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
-      ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2, child: BdImage(e.good ? Images.cover : Images.bunker))),
+      ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2, child: BdImage(gameImage(e.good ? 'ending_good' : 'ending_quiet')))),
       const SizedBox(height: 16),
       Text(lang.up(e.title.v), style: TextStyles.display.copyWith(color: e.good ? Palette.ochre : Palette.paper)),
       const SizedBox(height: 12),
