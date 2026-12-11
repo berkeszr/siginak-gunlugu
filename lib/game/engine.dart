@@ -757,6 +757,11 @@ class Game {
 
     // 8) sonlar
     _checkEnding(d);
+    // 3. gece bölüm sonu (paywall öncesi uçurum): gecenin son satırı
+    if (d == 3 && s.ending == null && s.here('can') != null) {
+      say(const T('—', '—'));
+      say(const T('Gece yarısı Can uyandı. Alnı ateş gibiydi.', 'At midnight Jan woke up. His forehead was burning.'));
+    }
     s.night = List.of(_out);
     s.phase = 'night';
   }

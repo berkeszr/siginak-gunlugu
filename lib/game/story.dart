@@ -120,7 +120,6 @@ final storyEvents = <Ev>[
       (g) => const T('Kapakta küçük, çekingen vuruşlar. "Ben Emir. Yılmazların oğlu. Annemler… dönmedi." On yaşında, elinde iki şişe su ve bir harita.',
           'Small, timid knocks. "I\'m Emir. The Yılmaz boy. My parents… didn\'t come back." He\'s ten, holding two bottles of water and a map.'),
       (g) {
-        void cliff(Game g) => g.say(const T('Gece yarısı Can uyandı. Alnı ateş gibiydi.', 'At midnight Jan woke up. His forehead was burning.'));
         return [
           Opt('A', const T('İçeri al', 'Let him in'), (g) {
             g.s.chars['emir'] = Char('emir', sanity: 50);
@@ -128,13 +127,11 @@ final storyEvents = <Ev>[
             g.say(const T('Emir merdivenden indi. Can hemen Havuç\'u tanıştırdı.', 'Emir climbed down. Jan introduced Carrot at once.'));
             g.gain('water', 2);
             g.gain('map', 1);
-            cliff(g);
           }),
           Opt('B', const T('Alma', 'Turn him away'), (g) {
             g.sanityAll(-15);
             g.sanity('selin', -10);
             g.say(const T('Kapak kapandı. Emir karşı evde tek başına kaldı. Can kimseyle konuşmadı.', 'The hatch closed. Emir stayed alone in the house across the street. Jan didn\'t speak to anyone.'));
-            cliff(g);
           }),
         ];
       },
