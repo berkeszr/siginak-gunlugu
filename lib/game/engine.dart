@@ -701,7 +701,7 @@ class Game {
     }
     if ((s.flags['ventBadUntil'] as int? ?? -1) >= d) sanityAll(-5);
     final can = s.here('can');
-    if (can != null && can.level < 2 && !can.crisis && can.noTalkUntil < d) sanityAll(5, except: 'can');
+    if (can != null && can.level < 2 && !can.crisis && can.noTalkUntil < d) sanityAll(janCheer[actOf(d)], except: 'can');
     if (can != null && s.flags['cat'] == true) can.addSanity(5);
     final defne = s.here('defne');
     if (defne != null) {
@@ -800,6 +800,8 @@ class Game {
 
   /// Zorluk eğrisi (perdelere göre; story.dart actOf). İndeks 0 kullanılmaz.
   static const dailySanity = [0, 3, 5, 7, 8];
+  /// Jan'ın her gece aileye verdiği moral; günler geçtikçe onun şakaları da tükenir.
+  static const janCheer = [0, 5, 5, 5, 5];
   static const sickScale = [1.0, 0.7, 1.3, 2.0, 2.2];
   static const tripRisk = [0, 0, 2, 5, 7];
 

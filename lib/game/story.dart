@@ -14,6 +14,11 @@ const storyDays = <int, String>{
 };
 
 /// Kapıya hikâyeden bir ziyaretçinin geldiği günler: o akşam takasçı gelmez.
+/// Konvoy yakınken (bilgi yeterliyse) işaretin görülme ihtimali: fişek, fener, ayna, bağırmak.
+const convoyOdds = [1.0, 0.9, 0.6, 0.4];
+/// Konvoyun sokağa girmesi için gereken kurtarma bilgisi.
+const convoyNeed = 3;
+
 const visitorDays = {1, 3, 5, 8, 12, 13, 15, 16, 17, 20};
 
 /// Hikâyenin kullandığı eski olaylar: akşam yan olayı olarak çıkmazlar.
@@ -561,26 +566,26 @@ final storyEvents = <Ev>[
       forcedOnly: true, maxUses: 1, image: 'last_night'),
 
   Ev('S20', const T('Konvoy', 'The Convoy'),
-      (g) => rescue(g) >= 3
+      (g) => rescue(g) >= convoyNeed
           ? const T('Karanlık çöktü. Uzaktan motor sesleri, kuzey yolundan. Gece Kuşu\'nun söylediği gün. Farlar sokağın başında yavaşladı. Kemal kapağın çarkına uzandı: "Ya şimdi, ya hiç."', 'Dark falls. Engines in the distance, on the north road. The day Night Owl promised. Headlights slow at the end of the street. Kemal reaches for the hatch wheel: "Now or never."')
           : const T('Karanlık çöktü. Çok uzaklardan motor sesleri. Bir konvoy mu? Hangi yolda? Kimse bilmiyor. Kemal kapağın çarkına uzandı.', 'Dark falls. Engines, very far away. A convoy? Which road? Nobody knows. Kemal reaches for the hatch wheel.'),
       (g) => [
             Opt('A', const T('İşaret ver', 'Signal them'), (g) {
-              final near = rescue(g) >= 3;
+              final near = rescue(g) >= convoyNeed;
               double odds;
               if (g.s.n('flare') > 0) {
                 g.lose('flare', 1);
-                odds = near ? 1 : 0.35;
+                odds = near ? convoyOdds[0] : 0.35;
                 g.say(const T('Kırmızı bir ışık sisi yırttı.', 'A red light tore through the fog.'));
               } else if (g.lightAvailable) {
                 g.s.take('batteries');
-                odds = near ? 0.9 : 0.2;
+                odds = near ? convoyOdds[1] : 0.2;
                 g.say(const T('Kısa, uzun, kısa. Fener sise üç kez yazdı.', 'Short, long, short. The flashlight wrote three times on the fog.'));
               } else if (g.s.flags['packed'] == true) {
-                odds = near ? 0.6 : 0.1;
+                odds = near ? convoyOdds[2] : 0.1;
                 g.say(const T('Fener yoktu. Kemal aynayla son ışığı yakaladı ve yola çevirdi.', 'No flashlight. Kemal caught the last light in the mirror and aimed it at the road.'));
               } else {
-                odds = near ? 0.4 : 0.05;
+                odds = near ? convoyOdds[3] : 0.05;
                 g.say(const T('Işık yoktu. Herkes kapaktan bağırdı.', 'No light at all. Everyone shouted from the hatch.'));
               }
               if (g.r.chance(odds)) {
