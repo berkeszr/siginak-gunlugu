@@ -564,12 +564,12 @@ final storyEvents = <Ev>[
       forcedOnly: true, maxUses: 1, image: 'last_night'),
 
   Ev('S20', const T('Konvoy', 'The Convoy'),
-      (g) => rescue(g) >= 2
+      (g) => rescue(g) >= 3
           ? const T('Karanlık çöktü. Uzaktan motor sesleri, kuzey yolundan. Gece Kuşu\'nun söylediği gün. Farlar sokağın başında yavaşladı. Kemal kapağın çarkına uzandı: "Ya şimdi, ya hiç."', 'Dark falls. Engines in the distance, on the north road. The day Night Owl promised. Headlights slow at the end of the street. Kemal reaches for the hatch wheel: "Now or never."')
           : const T('Karanlık çöktü. Çok uzaklardan motor sesleri. Bir konvoy mu? Hangi yolda? Kimse bilmiyor. Kemal kapağın çarkına uzandı.', 'Dark falls. Engines, very far away. A convoy? Which road? Nobody knows. Kemal reaches for the hatch wheel.'),
       (g) => [
             Opt('A', const T('İşaret ver', 'Signal them'), (g) {
-              final near = rescue(g) >= 2;
+              final near = rescue(g) >= 3;
               double odds;
               if (g.s.n('flare') > 0) {
                 g.lose('flare', 1);

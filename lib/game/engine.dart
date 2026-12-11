@@ -794,8 +794,8 @@ class Game {
   }
 
   /// Zorluk eğrisi (perdelere göre; story.dart actOf). İndeks 0 kullanılmaz.
-  static const dailySanity = [1, 1, 2, 3, 3];
-  static const sickScale = [1.0, 0.5, 1.0, 1.6, 1.8];
+  static const dailySanity = [0, 3, 5, 7, 8];
+  static const sickScale = [1.0, 0.7, 1.3, 2.0, 2.2];
   static const tripRisk = [0, 0, 2, 5, 7];
 
   double _sickP(Char c, int d) {
