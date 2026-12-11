@@ -114,7 +114,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   const SizedBox(height: 18),
                   for (final (icon, tr, en) in const [
                     (Icons.calendar_month, '20. güne kadar oyna', 'Play all the way to day 20'),
-                    (Icons.auto_stories, '120 olay, 8 hikâye zinciri', '120 events, 8 story chains'),
+                    (Icons.auto_stories, '20 günlük hikâye, 80+ akşam olayı', 'A 20-day story, 80+ evening events'),
                     (Icons.flag, '10 farklı son', '10 different endings'),
                     (Icons.block, 'Reklam yok, abonelik yok: tek seferlik ödeme', 'No ads, no subscription: pay once'),
                   ])
