@@ -799,11 +799,11 @@ class Game {
   }
 
   /// Zorluk eğrisi (perdelere göre; story.dart actOf). İndeks 0 kullanılmaz.
-  static const dailySanity = [0, 3, 5, 7, 8];
+  static const dailySanity = [0, 3, 5, 7, 9];
   /// Jan'ın her gece aileye verdiği moral; günler geçtikçe onun şakaları da tükenir.
-  static const janCheer = [0, 5, 5, 5, 5];
-  static const sickScale = [1.0, 0.7, 1.3, 2.0, 2.2];
-  static const tripRisk = [0, 0, 2, 5, 7];
+  static const janCheer = [0, 5, 4, 3, 2];
+  static const sickScale = [1.0, 0.8, 2.0, 3.5, 4.5];
+  static const tripRisk = [0, 0, 4, 8, 12];
 
   double _sickP(Char c, int d) {
     var p = 0.02 * sickScale[actOf(d)];

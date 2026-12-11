@@ -13,12 +13,12 @@ const storyDays = <int, String>{
   11: 'S11', 12: 'S12', 13: 'S13', 14: 'S14', 15: 'S15', 16: 'S16', 17: 'S17', 18: 'S18', 19: 'S19', 20: 'S20',
 };
 
-/// Kapıya hikâyeden bir ziyaretçinin geldiği günler: o akşam takasçı gelmez.
 /// Konvoy yakınken (bilgi yeterliyse) işaretin görülme ihtimali: fişek, fener, ayna, bağırmak.
-const convoyOdds = [1.0, 0.9, 0.6, 0.4];
+const convoyOdds = [0.8, 0.65, 0.4, 0.2];
 /// Konvoyun sokağa girmesi için gereken kurtarma bilgisi.
-const convoyNeed = 3;
+const convoyNeed = 4;
 
+/// Kapıya hikâyeden bir ziyaretçinin geldiği günler: o akşam takasçı gelmez.
 const visitorDays = {1, 3, 5, 8, 12, 13, 15, 16, 17, 20};
 
 /// Hikâyenin kullandığı eski olaylar: akşam yan olayı olarak çıkmazlar.

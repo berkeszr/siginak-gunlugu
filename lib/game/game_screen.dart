@@ -63,8 +63,12 @@ class GameScreen extends StatelessWidget {
               ),
             _ => _End(g),
           };
+          final gloom = Gloom.forDay(s.day, ending: s.ending);
           return Scaffold(
-            body: GrainBackground(
+            body: Gloom(
+              value: gloom,
+              child: GrainBackground(
+              gloom: gloom,
               child: SafeArea(
                 bottom: false,
                 child: Column(children: [
@@ -101,6 +105,7 @@ class GameScreen extends StatelessWidget {
                   ),
                 ]),
               ),
+            ),
             ),
           );
         },

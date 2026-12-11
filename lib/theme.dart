@@ -128,3 +128,45 @@ ThemeData buildTheme() {
     ),
   );
 }
+
+/// Günler geçtikçe koyulaşan tema. 0 = Gün 1 (sıcak, normal), 1 = Gün 20 (soğuk, karanlık).
+/// Oyun ekranı değeri ağaca koyar; arka plan, görseller ve kâğıt kartlar buna göre kararır.
+class Gloom extends InheritedWidget {
+  final double value;
+  const Gloom({super.key, required this.value, required super.child});
+
+  static double of(BuildContext c) => c.dependOnInheritedWidgetOfExactType<Gloom>()?.value ?? 0;
+
+  /// Gün 1'de 0, Gün 20'de 1. Kurtarılış sonlarında ışık biraz geri gelir.
+  static double forDay(int day, {String? ending}) {
+    final g = ((day - 1) / 19).clamp(0.0, 1.0);
+    return (ending == 'rescued' || ending == 'rescued_losses') ? g * 0.35 : g;
+  }
+
+  @override
+  bool updateShouldNotify(Gloom old) => old.value != value;
+
+  /// Görsel filtresi: doygunluk %65'e kadar, parlaklık %28'e kadar düşer; ton hafif soğur.
+  static ColorFilter? filter(double g) {
+    if (g <= 0.01) return null;
+    final s = 1 - 0.65 * g, b = 1 - 0.28 * g;
+    const lr = 0.2126, lg = 0.7152, lb = 0.0722;
+    List<double> row(double r0, double g0, double b0) => [r0 * b, g0 * b, b0 * b, 0];
+    return ColorFilter.matrix([
+      ...row(lr * (1 - s) + s, lg * (1 - s), lb * (1 - s)), -6 * g,
+      ...row(lr * (1 - s), lg * (1 - s) + s, lb * (1 - s)), 0,
+      ...row(lr * (1 - s), lg * (1 - s), lb * (1 - s) + s), 10 * g,
+      0, 0, 0, 1, 0,
+    ]);
+  }
+
+  /// Arka plan degradesi: beton grisinden neredeyse siyaha.
+  static List<Color> background(double g) => [
+        Color.lerp(Palette.concreteLight, const Color(0xFF1C1D20), g)!,
+        Color.lerp(Palette.concrete, const Color(0xFF131416), g)!,
+        Color.lerp(Palette.concreteDark, const Color(0xFF09090A), g)!,
+      ];
+
+  /// Kâğıt kartın rengi: krem → soluk, kirli gri.
+  static Color paper(double g) => Color.lerp(Palette.paper, const Color(0xFFC4BDAE), g * 0.85)!;
+}

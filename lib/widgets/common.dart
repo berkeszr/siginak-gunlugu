@@ -6,19 +6,36 @@ import '../theme.dart';
 /// Hafif kâğıt grenü + beton gradyanı. Asset gerekmez.
 class GrainBackground extends StatelessWidget {
   final Widget child;
-  const GrainBackground({super.key, required this.child});
+  /// 0–1: günler geçtikçe koyulaşan tema (bkz. [Gloom]). Kenarlarda karanlık hâle de ekler.
+  final double gloom;
+  const GrainBackground({super.key, required this.child, this.gloom = 0});
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Palette.concreteLight, Palette.concrete, Palette.concreteDark],
-          stops: [0, 0.45, 1],
+          colors: Gloom.background(gloom),
+          stops: const [0, 0.45, 1],
         ),
       ),
-      child: CustomPaint(painter: const _GrainPainter(), child: child),
+      child: CustomPaint(
+        painter: const _GrainPainter(),
+        child: gloom <= 0.01
+            ? child
+            : DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    radius: 1.15,
+                    colors: [Colors.transparent, Colors.black.withValues(alpha: 0.62 * gloom)],
+                    stops: const [0.5, 1],
+                  ),
+                ),
+                child: child,
+              ),
+      ),
     );
   }
 }
@@ -52,12 +69,14 @@ class BdImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
+    final img = Image.asset(
       path,
       fit: fit,
       alignment: alignment,
       errorBuilder: (_, __, ___) => BdPlaceholder(label: placeholder, color: color),
     );
+    final f = Gloom.filter(Gloom.of(context));
+    return f == null ? img : ColorFiltered(colorFilter: f, child: img);
   }
 }
 

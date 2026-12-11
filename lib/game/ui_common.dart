@@ -132,7 +132,7 @@ class PaperCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      decoration: BoxDecoration(color: Palette.paper, borderRadius: BorderRadius.circular(Radii.card), boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4))]),
+      decoration: BoxDecoration(color: Gloom.paper(Gloom.of(context)), borderRadius: BorderRadius.circular(Radii.card), boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4))]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (heading != null) ...[
           Text(heading!, style: TextStyles.label.copyWith(color: Palette.rust)),

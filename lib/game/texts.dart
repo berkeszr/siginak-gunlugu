@@ -1,5 +1,6 @@
 // Sabah notları, moral metinleri, sonlar. Ton: kuru, kara mizah; kan ve şiddet yok.
 import 'engine.dart';
+import 'story.dart';
 
 const _diary = <T>[
   T('Kemal buna "tatil" demeye devam ediyor. Kimse gülmüyor. O gülüyor.', 'Dad keeps calling this "a holiday". Nobody laughs. He does.'),
@@ -16,6 +17,45 @@ const _diary = <T>[
   T('Havalandırma borusu bazen şarkı söylüyor gibi. Babam katılıyor.', 'The vent pipe sometimes sounds like it\'s singing. Dad joins in.'),
 ];
 
+// Perde 2 (Gün 6–10): yorgun mizah.
+const _diary2 = <T>[
+  T('Can, Havuç\'un da ateşlenip ateşlenemeyeceğini sordu. Annem "Hayır," dedi. Sonra Havuç\'u yine de yıkadı.', 'Jan asked if Carrot could catch the fever. Mum said no. Then she washed Carrot anyway.'),
+  T('Babam bugün radyoyu iki kez tamir etti. Bozuk değildi.', 'Dad fixed the radio twice today. It wasn\'t broken.'),
+  T('Tavandaki Nuri\'nin artık bir kardeşi var.', 'Nuri the ceiling stain has a little brother now.'),
+  T('Hangi gün olduğunu konservelerin ne kadar yankı yaptığından anlıyorum.', 'I can tell what day it is by how much the cans echo.'),
+  T('Annem bugün gülümsedi. Saatini not ettim.', 'Mum smiled today. I wrote down the time.'),
+  T('Şakalar azaldı. Babam hâlâ deniyor. Biz hâlâ gülüyormuş gibi yapıyoruz.', 'Fewer jokes now. Dad still tries. We still pretend to laugh.'),
+];
+
+// Perde 3 (Gün 11–15): umut inceliyor.
+const _diary3 = <T>[
+  T('"Çıkınca" demeyi bıraktık. Artık "çıkarsak" diyoruz. Sonra onu da demiyoruz.', 'We stopped saying "when we get out". Now we say "if". Then we stop saying it.'),
+  T('Babam artık ampulle konuşmuyor. Özledim.', 'Dad doesn\'t talk to the light bulb anymore. I miss it.'),
+  T('Can evimizi çizdi. Pencereleri unuttu. Kimse söylemedi.', 'Jan drew our house. He forgot the windows. Nobody told him.'),
+  T('Duvardaki çatlakları saydım. Sonra bizi saydım.', 'I counted the cracks in the wall. Then I counted us.'),
+  T('Sis dün gece kapağa daha da yaklaştı. Ya da rüyamda gördüm. Artık ayırt etmek zor.', 'The fog crept closer to the hatch last night. Or I dreamed it. Hard to tell now.'),
+  T('Annem uyurken bile bir şeyleri sayıyor. Dudakları kıpırdıyor.', 'Mum counts things even in her sleep. Her lips keep moving.'),
+];
+
+// Perde 4 (Gün 16–19): sessizlik.
+const _diary4 = <T>[
+  T('Artık kimse konserveleri saymıyor. Annem sayıyı biliyor. Söylemiyor.', 'Nobody counts the cans anymore. Mum knows the number. She won\'t say it.'),
+  T('Can gökyüzünün ne renk olduğunu sordu. Mavi dedim. Artık emin değilim.', 'Jan asked what colour the sky is. I said blue. I\'m not sure anymore.'),
+  T('Ampul titriyor. Durana kadar hepimiz nefesimizi tutuyoruz.', 'The bulb flickers. We all hold our breath until it stops.'),
+  T('İlk sayfamı yeniden okudum. O kız pizzadan şikâyet ediyordu. Onu özledim.', 'I read my first page again. That girl was complaining about pizza. I miss her.'),
+  T('Havuç bile yorgun görünüyor.', 'Even Carrot looks tired.'),
+  T('Babam kapağın çarkını her saat kontrol ediyor. Kimse nedenini sormuyor.', 'Dad checks the hatch wheel every hour. Nobody asks why.'),
+];
+
+const _diaryByAct = <List<T>>[_diary, _diary, _diary2, _diary3, _diary4];
+
+// Perde 3–4 radyosu: daha seyrek, daha soğuk.
+const _radioLate = <T>[
+  T('Radyo: uzun bir sokak adları listesi. Bizimki yoktu. Babam kapattı.', 'Radio: a long list of street names. Ours wasn\'t on it. Dad switched it off.'),
+  T('Radyo: hafif müzik istasyonu da sustu.', 'Radio: the soft music station has gone silent too.'),
+  T('Radyo: "…olduğunuz yerde kalın. Yardım…" Gerisi cızırtı.', 'Radio: "…stay where you are. Help is…" The rest was static.'),
+];
+
 void morningLines(Game g) {
   final s = g.s;
   final d = s.day;
@@ -27,12 +67,13 @@ void morningLines(Game g) {
     line = const T('Annem bütün gece uyumadı. Ben de uyumuş gibi yaptım.', 'Mum didn\'t sleep all night. I pretended to.');
   } else if (s.n('canned') + (s.flags['meals'] as int? ?? 0) <= 3) {
     line = const T('Raflara bakmamaya çalışıyoruz. Raflar bize bakıyor.', 'We try not to look at the shelves. The shelves look back.');
-  } else if (d == 20) {
+  } else if (d == 10) {
     line = const T('Yarı yoldayız. Babam bunu bir pasta gibi duyurdu. Pasta yoktu.', 'Halfway there. Dad announced it like a cake. There was no cake.');
-  } else if (d >= 35) {
+  } else if (d >= 18) {
     line = const T('Son günleri sayıyoruz. Parmaklarımız yetiyor artık.', 'We\'re counting the last days. Our fingers are enough now.');
   } else {
-    line = _diary[(d * 7 + (s.flags['zula'] as int)) % _diary.length];
+    final pool = _diaryByAct[actOf(d)];
+    line = pool[(d * 7 + (s.flags['zula'] as int)) % pool.length];
   }
   if (defne != null && s.n('diary') > 0) {
     g.say(T('Defne\'nin günlüğü: "${line.tr}"', 'Defne\'s diary: "${line.en}"'));
@@ -40,7 +81,8 @@ void morningLines(Game g) {
     g.say(T('Sığınakta Gün $d.', 'Day $d in the bunker.'));
   }
   if (g.radioOn) {
-    g.say(_radio[d % _radio.length]);
+    final radio = actOf(d) >= 3 ? const [..._radio, ..._radioLate, ..._radioLate] : _radio;
+    g.say(radio[d % radio.length]);
     g.sanity('kemal', 5);
   }
 }
