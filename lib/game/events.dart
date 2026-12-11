@@ -4,6 +4,7 @@ import 'events_wave1.dart';
 import 'events_wave2.dart';
 import 'events_wave3.dart';
 import 'events_wave4.dart';
+import 'story.dart';
 
 
 
@@ -11,7 +12,7 @@ T _n(String id) => nameOf(id);
 bool _p(Game g, String id) => g.s.here(id) != null;
 
 final events = <String, Ev>{
-  for (final e in [..._all, ...wave1, ...wave2, ...wave3, ...wave4]) e.id: e,
+  for (final e in [..._all, ...wave1, ...wave2, ...wave3, ...wave4, ...storyEvents]) e.id: e,
 };
 
 final _all = <Ev>[
@@ -107,7 +108,7 @@ final _all = <Ev>[
       when: (g) => g.day >= 4, image: 'e02'),
 
   Ev('E03', const T('Fareler', 'Rats'),
-      (g) => const T('Gece rafların arkasından tıkırtılar. Sabah bir konservenin kenarı kemirilmişti. Can farelerden birine isim bile verdi.', 'Scratching behind the shelves at night. In the morning, a can had been gnawed. Can has already named one of the rats.'),
+      (g) => const T('Gece rafların arkasından tıkırtılar. Sabah bir konservenin kenarı kemirilmişti. Can farelerden birine isim bile verdi.', 'Scratching behind the shelves at night. In the morning, a can had been gnawed. Jan has already named one of the rats.'),
       (g) => [
             Opt('A', const T('Kemal kapan kursun', 'Kemal builds a trap'), (g) {
               if (g.r.chance(0.8)) {
@@ -143,17 +144,17 @@ final _all = <Ev>[
           ],
       maxUses: 3, image: 'e04'),
 
-  Ev('E05', const T('Can\'ın Ateşi', 'Can\'s Fever'),
-      (g) => const T('Can sabah kalkmadı. Alnı sıcak, yanakları kırmızı. Havuç\'u bırakmıyor. Selin\'in eli çantaya gitti.', 'Can didn\'t get up this morning. Hot forehead, red cheeks. He won\'t let go of Carrot. Selin\'s hand goes to the bag.'),
+  Ev('E05', const T('Can\'ın Ateşi', 'Jan\'s Fever'),
+      (g) => const T('Can sabah kalkmadı. Alnı sıcak, yanakları kırmızı. Havuç\'u bırakmıyor. Selin\'in eli çantaya gitti.', 'Jan didn\'t get up this morning. Hot forehead, red cheeks. He won\'t let go of Carrot. Selin\'s hand goes to the bag.'),
       (g) => [
             Opt('A', const T('İlk yardım çantası', 'First aid kit'), (g) {
               g.s.take('first_aid_kit');
               final c = g.s.chars['can']!;
               if (g.selinCanTreat || g.r.chance(0.7)) {
                 c..level = 0..ailment = null;
-                g.say(const T('Akşama ateş düştü. Can, Havuç\'a da ilaç verdi.', 'By evening the fever was gone. Can gave Carrot some medicine too.'));
+                g.say(const T('Akşama ateş düştü. Can, Havuç\'a da ilaç verdi.', 'By evening the fever was gone. Jan gave Carrot some medicine too.'));
               } else {
-                g.say(const T('İlaç işe yaramadı. Can hâlâ ateşli.', 'The medicine didn\'t take. Can is still burning up.'));
+                g.say(const T('İlaç işe yaramadı. Can hâlâ ateşli.', 'The medicine didn\'t take. Jan is still burning up.'));
               }
             }, req: (g) => g.s.n('first_aid_kit') > 0, hint: const T('İlk yardım çantası', 'First aid kit')),
             Opt('B', const T('Bekle', 'Wait it out'), (g) {
@@ -173,7 +174,7 @@ final _all = <Ev>[
               Opt('C', const T('Ateş düşürücü', 'Fever pills'), (g) {
                 g.s.take('fever_pills');
                 g.s.chars['can']!..level = 1..ailment = null;
-                g.say(const T('Bir tablet, yarım bardak su. Can uyudu.', 'One tablet, half a glass of water. Can slept.'));
+                g.say(const T('Bir tablet, yarım bardak su. Can uyudu.', 'One tablet, half a glass of water. Jan slept.'));
               }),
           ],
       prepare: (g) => g.s.chars['can']!..level = 2..ailment = 'sick',
@@ -199,7 +200,7 @@ final _all = <Ev>[
       (g) => const T('Rüzgârda bir kapı çarpıyor. Defne kulaklığını çıkardı: "Bu Yılmazların kapısı. Açık kalmış. Kilerleri doluydu, gördüm. Üç ev ötede." Kemal kollarını kavuşturdu. Çividen tek bir maske sarkıyor.', 'A door bangs in the wind. Defne pulls out her earbuds: "That\'s the Yılmaz house. Their door\'s open. Their pantry was full, I\'ve seen it. Three houses away." Kemal folds his arms. One mask hangs from a nail.'),
       (g) => [
             Opt('A', const T('İzin ver', 'Let her go'), (g) {
-              g.say(const T('Can, Havuç\'u uzattı. Defne gülümsedi: "Sende kalsın. Birinin seni koruması lazım."', 'Can held out Carrot. Defne smiled: "You keep him. Someone has to guard you."'));
+              g.say(const T('Can, Havuç\'u uzattı. Defne gülümsedi: "Sende kalsın. Birinin seni koruması lazım."', 'Jan held out Carrot. Defne smiled: "You keep him. Someone has to guard you."'));
               g.startTrip('defne', 'houses', bonus: 20);
             }),
             Opt('B', const T('Yasakla', 'Forbid it'), (g) {
@@ -226,11 +227,11 @@ final _all = <Ev>[
                 g.say(const T('Üç oyun. Bir beraberlik. Bir de kahkaha.', 'Three games. One draw. And a laugh.'));
               }
             }, req: (g) => _p(g, 'kemal') && _p(g, 'defne'), hint: const T('Kemal ve Defne', 'Kemal and Defne')),
-            Opt('B', const T('Can\'a öğretin', 'Teach Can'), (g) {
+            Opt('B', const T('Can\'a öğretin', 'Teach Jan'), (g) {
               g.sanity('can', 10); g.sanity('selin', 5);
               g.s.flags['pawnLost'] = true;
-              g.say(const T('Can atın neden "L" çizdiğini sordu. Sabah bir piyon eksikti.', 'Can asked why the knight walks in an "L". In the morning a pawn was missing.'));
-            }, req: (g) => _p(g, 'can'), hint: const T('Can', 'Can')),
+              g.say(const T('Can atın neden "L" çizdiğini sordu. Sabah bir piyon eksikti.', 'Jan asked why the knight walks in an "L". In the morning a pawn was missing.'));
+            }, req: (g) => _p(g, 'can'), hint: const T('Can', 'Jan')),
           ],
       when: (g) => g.working('chess_set'), cooldown: 12, image: 'e08'),
 
@@ -239,7 +240,7 @@ final _all = <Ev>[
       (g) => [
             Opt('A', const T('İçeri al', 'Let him in'), (g) {
               g.s.chars['emir'] = Char('emir', sanity: 50);
-              g.say(const T('Emir merdivenden indi. Can hemen Havuç\'u tanıştırdı.', 'Emir climbed down. Can introduced Carrot at once.'));
+              g.say(const T('Emir merdivenden indi. Can hemen Havuç\'u tanıştırdı.', 'Emir climbed down. Jan introduced Carrot at once.'));
               g.gain('water', 2); g.gain('map', 1);
               g.chain('E35', 4);
             }),
@@ -248,7 +249,7 @@ final _all = <Ev>[
               g.sanity('selin', -10);
               final c = g.s.chars['can']!;
               c.noTalkUntil = g.day + 2;
-              g.say(const T('Kapak kapandı. Can iki gün kimseyle konuşmadı.', 'The hatch closed. Can didn\'t speak to anyone for two days.'));
+              g.say(const T('Kapak kapandı. Can iki gün kimseyle konuşmadı.', 'The hatch closed. Jan didn\'t speak to anyone for two days.'));
             }),
           ],
       when: (g) => g.day >= 6 && !g.s.chars.containsKey('emir'), maxUses: 1, weight: 14, image: 'e09'),
@@ -276,7 +277,7 @@ final _all = <Ev>[
       (g) => g.vary('E11', const [
             T('Gece yarısı, kapağın hemen yanında toprak eşeleniyor. Bir şey, ya da biri, kazıyor.', 'Midnight. Right by the hatch, something is digging. Something, or someone.'),
             T('Yine o ses. Kazıma. Durma. Kazıma. Kemal botlarını giydi.', 'That sound again. Scrape. Pause. Scrape. Kemal put his boots on.'),
-            T('Can uyandı: "Biri tünel kazıyor!" Herkes nefesini tuttu.', 'Can woke up: "Someone\'s digging a tunnel!" Everyone held their breath.'),
+            T('Can uyandı: "Biri tünel kazıyor!" Herkes nefesini tuttu.', 'Jan woke up: "Someone\'s digging a tunnel!" Everyone held their breath.'),
           ]),
       (g) {
         void thief(Game g) {
@@ -338,7 +339,7 @@ final _all = <Ev>[
   Ev('E13', const T('Yağmur', 'Rain'),
       (g) => g.vary('E13', const [
             T('Kapağın üstünde tıpırtılar. Yağmur! Selin kovaya baktı. Kova da Selin\'e.', 'Pattering on the hatch. Rain! Selin looked at the bucket. The bucket looked back.'),
-            T('Yine yağmur. Can, damlaları saymaya çalıştı, 212\'de vazgeçti. Kova köşede bekliyor.', 'Rain again. Can tried to count the drops and gave up at 212. The bucket waits in the corner.'),
+            T('Yine yağmur. Can, damlaları saymaya çalıştı, 212\'de vazgeçti. Kova köşede bekliyor.', 'Rain again. Jan tried to count the drops and gave up at 212. The bucket waits in the corner.'),
             T('Gök gürledi, Havuç\'un kulakları titredi. Su kapaktan süzülüyor. Toplamak mı, toplamamak mı?', 'Thunder. Carrot\'s ears trembled. Water trickles off the hatch. Collect it or not?'),
           ]),
       (g) => [
@@ -385,19 +386,19 @@ final _all = <Ev>[
       forcedOnly: true, maxUses: 99, image: 'e14'),
 
   Ev('E15', const T('Kapıdaki Kedi', 'The Cat at the Hatch'),
-      (g) => const T('Kapağın aralığından bir miyav. Sıska, gri, tek kulağı yırtık bir kedi. Can\'ın gözleri büyüdü.', 'A meow through the gap. A skinny grey cat with one torn ear. Can\'s eyes went wide.'),
+      (g) => const T('Kapağın aralığından bir miyav. Sıska, gri, tek kulağı yırtık bir kedi. Can\'ın gözleri büyüdü.', 'A meow through the gap. A skinny grey cat with one torn ear. Jan\'s eyes went wide.'),
       (g) => [
             Opt('A', g.s.n('cat_food') > 0 ? const T('Mama ver', 'Give it cat food') : const T('Bir konserve paylaş', 'Share a can'), (g) {
               final sure = g.s.take('cat_food');
               if (!sure) g.lose('canned', 1);
               if (sure || g.r.chance(0.6)) {
                 g.s.flags['cat'] = true;
-                g.say(const T('Kedi kaldı. Can ona "Pilot" adını verdi. Fareler bu haberi beğenmedi.', 'The cat stayed. Can named it "Pilot". The rats didn\'t like the news.'));
+                g.say(const T('Kedi kaldı. Can ona "Pilot" adını verdi. Fareler bu haberi beğenmedi.', 'The cat stayed. Jan named it "Pilot". The rats didn\'t like the news.'));
               } else {
                 g.say(const T('Kedi yedi, yalandı ve gitti. Kediler böyledir.', 'The cat ate, licked its lips and left. Cats.'));
               }
             }, req: (g) => g.s.n('cat_food') > 0 || g.s.n('canned') > 0),
-            Opt('B', const T('Kovala', 'Shoo it away'), (g) { g.sanity('can', -5); g.say(const T('Can kapağa uzun süre baktı.', 'Can stared at the hatch for a long time.')); }),
+            Opt('B', const T('Kovala', 'Shoo it away'), (g) { g.sanity('can', -5); g.say(const T('Can kapağa uzun süre baktı.', 'Jan stared at the hatch for a long time.')); }),
           ],
       when: (g) => g.s.flags['cat'] != true && g.day >= 4, image: 'e15'),
 
@@ -417,7 +418,7 @@ final _all = <Ev>[
       forcedOnly: true, maxUses: 3, image: 'e16'),
 
   Ev('E17', const T('Soğuk Gece', 'A Cold Night'),
-      (g) => const T('Beton gece boyunca soğuğu içine çekti. Nefesler buhar oldu. Can, Havuç\'u montunun içine soktu.', 'The concrete drank in the cold all night. Breath turned to mist. Can tucked Carrot inside his jacket.'),
+      (g) => const T('Beton gece boyunca soğuğu içine çekti. Nefesler buhar oldu. Can, Havuç\'u montunun içine soktu.', 'The concrete drank in the cold all night. Breath turned to mist. Jan tucked Carrot inside his jacket.'),
       (g) => [
             Opt('A', const T('Battaniyeleri paylaş', 'Share the blankets'), (g) { g.sanityAll(3); g.say(const T('Herkes bir köşesinden tuttu. Isındılar.', 'Everyone held a corner. They warmed up.')); }, req: (g) => g.s.n('blanket') > 0, hint: const T('Battaniye', 'Blankets')),
             Opt('B', const T('Sarılıp uyuyun', 'Huddle together'), (g) {
@@ -431,7 +432,7 @@ final _all = <Ev>[
       when: (g) => g.day >= 8, image: 'e17'),
 
   Ev('E18', const T('Havuç Kayboldu', 'Carrot Is Missing'),
-      (g) => const T('Can her yeri aradı. Ranzanın altını, kasanın içini, Kemal\'in botunu. Havuç yok. Alt dudağı titriyor.', 'Can searched everywhere. Under the bunk, inside the crate, in Kemal\'s boot. No Carrot. His lower lip is trembling.'),
+      (g) => const T('Can her yeri aradı. Ranzanın altını, kasanın içini, Kemal\'in botunu. Havuç yok. Alt dudağı titriyor.', 'Jan searched everywhere. Under the bunk, inside the crate, in Kemal\'s boot. No Carrot. His lower lip is trembling.'),
       (g) => [
             Opt('A', const T('Herkes arasın', 'Everyone searches'), (g) {
               g.sanityAll(-3); g.sanity('can', 13);
@@ -441,11 +442,11 @@ final _all = <Ev>[
               g.s.take('havuc');
               if (g.r.chance(0.6)) {
                 g.sanity('can', -5);
-                g.say(const T('Can çorap tavşana "Havuç İki" dedi. Kabul etti. Şimdilik.', 'Can called the sock rabbit "Carrot Two". He accepted it. For now.'));
+                g.say(const T('Can çorap tavşana "Havuç İki" dedi. Kabul etti. Şimdilik.', 'Jan called the sock rabbit "Carrot Two". He accepted it. For now.'));
                 g.pend(g.day + 3, 'havuc_back');
               } else {
                 g.sanity('can', -15);
-                g.say(const T('"O Havuç değil." Can çorabı fırlattı.', '"That\'s not Carrot." Can threw the sock.'));
+                g.say(const T('"O Havuç değil." Can çorabı fırlattı.', '"That\'s not Carrot." Jan threw the sock.'));
                 g.pend(g.day + 1, 'havuc_back');
               }
             }),
@@ -453,12 +454,12 @@ final _all = <Ev>[
       when: (g) => _p(g, 'can') && g.s.n('havuc') > 0 && g.day >= 5, maxUses: 1, image: 'e18'),
 
   Ev('E19', const T('Tayın Tartışması', 'The Ration Row'),
-      (g) => const T('Kemal: "Kural kural, gün aşırı." Selin: "Çocuklar her gün yemeli." Sesler yükseliyor. Can, Havuç\'un kulaklarını kapattı.', 'Kemal: "Rules are rules, every other day." Selin: "The kids need to eat daily." Voices rise. Can covers Carrot\'s ears.'),
+      (g) => const T('Kemal: "Kural kural, gün aşırı." Selin: "Çocuklar her gün yemeli." Sesler yükseliyor. Can, Havuç\'un kulaklarını kapattı.', 'Kemal: "Rules are rules, every other day." Selin: "The kids need to eat daily." Voices rise. Jan covers Carrot\'s ears.'),
       (g) => [
             Opt('A', const T('Kemal haklı', 'Kemal is right'), (g) { g.sanity('selin', -10); g.sanity('kemal', 5); g.say(const T('Selin sustu. Ama tabakları biraz daha sert koydu.', 'Selin went quiet. But she set the bowls down a bit harder.')); }),
             Opt('B', const T('Selin haklı', 'Selin is right'), (g) { g.sanity('kemal', -10); g.sanity('selin', 5); g.say(const T('Kemal gözlüğünü sildi. Uzun uzun.', 'Kemal cleaned his glasses. For a long time.')); }),
             Opt('C', const T('Defne araya girsin', 'Defne steps in'), (g) {
-              if (g.r.chance(0.5)) { g.sanityAll(5); g.say(const T('Defne ikisinin taklidini yaptı. Önce Can güldü, sonra herkes.', 'Defne did an impression of both. Can laughed first, then everyone.')); }
+              if (g.r.chance(0.5)) { g.sanityAll(5); g.say(const T('Defne ikisinin taklidini yaptı. Önce Can güldü, sonra herkes.', 'Defne did an impression of both. Jan laughed first, then everyone.')); }
               else { g.sanityAll(-5); g.say(const T('"Siz ikiniz hep böylesiniz!" Şimdi üç kişi kavga ediyor.', '"You two are always like this!" Now three people are fighting.')); }
             }, req: (g) => (g.s.here('defne')?.sanity ?? 0) >= 40, hint: const T('Defne sakin olmalı', 'Defne must be calm')),
           ],
@@ -513,14 +514,14 @@ final _all = <Ev>[
       when: (g) => g.day >= 4, maxUses: 2, image: 'e22'),
 
   Ev('E23', const T('Dede Kimdi?', 'Who Was Grandpa?'),
-      (g) => const T('Can yatmadan sordu: "Dede bu sığınağı neden yaptı? Herkes ona güldü mü?"', 'At bedtime Can asked, "Why did Grandpa build this bunker? Did everyone laugh at him?"'),
+      (g) => const T('Can yatmadan sordu: "Dede bu sığınağı neden yaptı? Herkes ona güldü mü?"', 'At bedtime Jan asked, "Why did Grandpa build this bunker? Did everyone laugh at him?"'),
       (g) => [
             Opt('A', const T('Dedeyi anlat', 'Tell him about Grandpa'), (g) {
               g.sanity('can', 10);
               g.s.flags['zulaBoost'] = g.day;
-              g.say(const T('Selin anlattı: dede her şeyi saklardı, "bir gün lazım olur" diye. Can ranzanın arkasındaki duvara uzun uzun baktı.', 'Selin told him: Grandpa hid everything, "it\'ll come in handy one day". Can stared at the wall behind the bunk for a long time.'));
+              g.say(const T('Selin anlattı: dede her şeyi saklardı, "bir gün lazım olur" diye. Can ranzanın arkasındaki duvara uzun uzun baktı.', 'Selin told him: Grandpa hid everything, "it\'ll come in handy one day". Jan stared at the wall behind the bunk for a long time.'));
             }),
-            Opt('B', const T('"Uyu artık"', '"Go to sleep"'), (g) { g.sanity('can', -5); g.say(const T('Can uyudu. Rüyasında dede vardı.', 'Can slept. Grandpa was in his dream.')); }),
+            Opt('B', const T('"Uyu artık"', '"Go to sleep"'), (g) { g.sanity('can', -5); g.say(const T('Can uyudu. Rüyasında dede vardı.', 'Jan slept. Grandpa was in his dream.')); }),
           ],
       when: (g) => _p(g, 'can') && (g.s.flags['zula'] as int) < 5 && g.day >= 5, maxUses: 2, image: 'e23'),
 
@@ -566,15 +567,15 @@ final _all = <Ev>[
           ],
       when: (g) => g.s.n('bucket') > 0 && g.day >= 6, maxUses: 2, image: 'e26'),
 
-  Ev('E27', const T('Can\'ın Kâbusu', 'Can\'s Nightmare'),
-      (g) => const T('Can gece çığlıkla uyandı. "Gri adam kapıdaydı!" Havuç\'u o kadar sıkı tutuyor ki tavşanın tek gözü daha da büyüdü.', 'Can woke up screaming. "The grey man was at the hatch!" He\'s holding Carrot so tight its one eye looks bigger.'),
+  Ev('E27', const T('Can\'ın Kâbusu', 'Jan\'s Nightmare'),
+      (g) => const T('Can gece çığlıkla uyandı. "Gri adam kapıdaydı!" Havuç\'u o kadar sıkı tutuyor ki tavşanın tek gözü daha da büyüdü.', 'Jan woke up screaming. "The grey man was at the hatch!" He\'s holding Carrot so tight its one eye looks bigger.'),
       (g) => [
-            Opt('A', const T('Masal kitabını oku', 'Read the storybook'), (g) { g.sanity('can', 15); g.sanity('selin', 5); g.say(const T('Üçüncü masalda Can uyudu. Selin dördüncüyü kendine okudu.', 'Can fell asleep during the third story. Selin read the fourth to herself.')); }, req: (g) => g.working('storybook'), hint: const T('Masal kitabı', 'Storybook')),
+            Opt('A', const T('Masal kitabını oku', 'Read the storybook'), (g) { g.sanity('can', 15); g.sanity('selin', 5); g.say(const T('Üçüncü masalda Can uyudu. Selin dördüncüyü kendine okudu.', 'Jan fell asleep during the third story. Selin read the fourth to herself.')); }, req: (g) => g.working('storybook'), hint: const T('Masal kitabı', 'Storybook')),
             Opt('B', const T('Selin yanında uyusun', 'Selin sleeps beside him'), (g) {
               g.sanity('can', 5);
               final s = g.s.here('selin');
               if (s != null && s.level == 0) s.level = 1;
-              g.say(const T('Can uyudu. Selin uyumadı.', 'Can slept. Selin didn\'t.'));
+              g.say(const T('Can uyudu. Selin uyumadı.', 'Jan slept. Selin didn\'t.'));
             }, req: (g) => _p(g, 'selin'), hint: const T('Selin', 'Selin')),
             Opt('C', const T('Havuç nöbet tutsun', 'Carrot keeps watch'), (g) {
               if (g.r.chance(0.5)) { g.sanity('can', 10); g.say(const T('Havuç kapağa bakacak şekilde oturtuldu. İşe yaradı.', 'Carrot was set to face the hatch. It worked.')); }
@@ -600,15 +601,15 @@ final _all = <Ev>[
       (g) => [
             Opt('A', const T('Selin konuşsun', 'Selin talks to him'), (g) { g.sanity('kemal', 15); g.sanity('selin', -5); g.say(const T('Fısıltıyla konuştular. Kemal ilk kez "Korkuyorum," dedi.', 'They talked in whispers. For the first time Kemal said, "I\'m scared."')); }, req: (g) => _p(g, 'selin'), hint: const T('Selin', 'Selin')),
             Opt('B', const T('Kendi hâline bırak', 'Leave him be'), (g) { g.sanity('kemal', -10); g.say(const T('Vida o gün kırk kez söküldü.', 'The screw came out forty times that day.')); }),
-            Opt('C', const T('Can\'la tamircilik oynasın', 'Play repairman with Can'), (g) { g.sanity('kemal', 10); g.sanity('can', 5); g.say(const T('Can usta, Kemal çırak. Havuç müşteri.', 'Can the master, Kemal the apprentice. Carrot the customer.')); }, req: (g) => _p(g, 'can'), hint: const T('Can', 'Can')),
+            Opt('C', const T('Can\'la tamircilik oynasın', 'Play repairman with Jan'), (g) { g.sanity('kemal', 10); g.sanity('can', 5); g.say(const T('Can usta, Kemal çırak. Havuç müşteri.', 'Jan the master, Kemal the apprentice. Carrot the customer.')); }, req: (g) => _p(g, 'can'), hint: const T('Can', 'Jan')),
           ],
       when: (g) => _p(g, 'kemal') && g.s.chars['kemal']!.sanity < 60, maxUses: 2, image: 'e29'),
 
   Ev('E30', const T('Kayıp Piyon', 'The Lost Pawn'),
-      (g) => const T('Can avucunu açtı: kayıp piyon. "Havalandırmada buldum. Orada bir sürü şey var."', 'Can opened his hand: the lost pawn. "Found it in the vent. There\'s loads of stuff in there."'),
+      (g) => const T('Can avucunu açtı: kayıp piyon. "Havalandırmada buldum. Orada bir sürü şey var."', 'Jan opened his hand: the lost pawn. "Found it in the vent. There\'s loads of stuff in there."'),
       (g) => [
-            Opt('A', const T('Ödül: ekstra yarım konserve', 'Reward: an extra half can'), (g) { g.lose('canned', 1); g.sanity('can', 10); g.s.flags['pawnLost'] = false; g.say(const T('Can konservenin yarısını Havuç\'la paylaştı.', 'Can shared his half with Carrot.')); }, req: (g) => g.s.n('canned') > 0, hint: const T('Konserve', 'Canned food')),
-            Opt('B', const T('Teşekkür et', 'Say thanks'), (g) { g.sanity('can', 3); g.s.flags['pawnLost'] = false; g.say(const T('Can piyonu tahtaya koydu, sonra onu vezir ilan etti.', 'Can put the pawn back, then declared it a queen.')); }),
+            Opt('A', const T('Ödül: ekstra yarım konserve', 'Reward: an extra half can'), (g) { g.lose('canned', 1); g.sanity('can', 10); g.s.flags['pawnLost'] = false; g.say(const T('Can konservenin yarısını Havuç\'la paylaştı.', 'Jan shared his half with Carrot.')); }, req: (g) => g.s.n('canned') > 0, hint: const T('Konserve', 'Canned food')),
+            Opt('B', const T('Teşekkür et', 'Say thanks'), (g) { g.sanity('can', 3); g.s.flags['pawnLost'] = false; g.say(const T('Can piyonu tahtaya koydu, sonra onu vezir ilan etti.', 'Jan put the pawn back, then declared it a queen.')); }),
           ],
       when: (g) => g.s.flags['pawnLost'] == true && _p(g, 'can'), maxUses: 1, cooldown: 0, image: 'e30'),
 

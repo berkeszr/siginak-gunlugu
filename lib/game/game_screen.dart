@@ -13,7 +13,7 @@ import 'store.dart';
 import 'texts.dart';
 import 'ui_common.dart';
 
-/// Oyunun tam ekran akışı: Gün 0 → (sabah → olay → sonuç → akşam → gece) × 40 → son.
+/// Oyunun tam ekran akışı: Gün 0 → (sabah → olay → sonuç → akşam → gece) × 20 → son.
 class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
 
@@ -36,6 +36,7 @@ class GameScreen extends StatelessWidget {
           final body = switch (s.phase) {
             'intro' => _Intro(g),
             'scavenge' => _Scavenge(g),
+            'pack' => _Pack(g),
             'morning' => _Morning(g, key: ValueKey('m${s.day}')),
             'event' => _Event(g),
             'result' => _Lines(
@@ -232,10 +233,10 @@ class _Intro extends StatelessWidget {
       const SizedBox(height: 12),
       const PaperCard([
         T('Her şey sıradan bir salı akşamı başladı. Sonra bütün telefonlar aynı anda öttü: "Dışarı çıkmayın. Kapınızı kimseye açmayın."', 'It all started on an ordinary Tuesday. Then every phone went off at once: "Stay inside. Open your door to no one."'),
-        T('Gri Ateş. Havadan bulaşıyor. Ve çok hızlı. Dış hava en az kırk gün tehlikeli.', 'Grey Fever. Airborne. And fast. The outside air will be deadly for at least forty days.'),
+        T('Gri Ateş. Havadan bulaşıyor. Ve çok hızlı. Dış hava en az yirmi gün tehlikeli.', 'Grey Fever. Airborne. And fast. The outside air will be deadly for at least twenty days.'),
         T('Aydın ailesi dedenin herkesin dalga geçtiği bahçe sığınağına koştu. Artık kimse gülmüyordu.', 'The Aydın family ran for Grandpa\'s garden bunker, the one everyone mocked. Nobody was laughing now.'),
-        T('Can, Havuç\'u kaptı. Defne günlüğünü. Aşağıda dededen kalma bir kova, iki mum, bir battaniye ve bir hayatta kalma kitabı vardı. Gerisi yoktu.', 'Can grabbed Carrot. Defne, her diary. Down below: Grandpa\'s old bucket, two candles, a blanket and a survival guide. Nothing else.'),
-        T('Selin çocukları sığınağa indirdi. Kemal kapağın başında durdu: birkaç dakikası vardı. Ne taşırsa, kırk gün o kadar.', 'Selin took the kids down into the bunker. Kemal stood at the hatch: he had a few minutes. Whatever he carried was all they\'d have for forty days.'),
+        T('Can, Havuç\'u kaptı. Defne günlüğünü. Aşağıda dededen kalma bir kova, iki mum, bir battaniye ve bir hayatta kalma kitabı vardı. Gerisi yoktu.', 'Jan grabbed Carrot. Defne, her diary. Down below: Grandpa\'s old bucket, two candles, a blanket and a survival guide. Nothing else.'),
+        T('Selin çocukları sığınağa indirdi. Kemal kapağın başında durdu: birkaç dakikası vardı. Ne taşırsa, yirmi gün o kadar.', 'Selin took the kids down into the bunker. Kemal stood at the hatch: he had a few minutes. Whatever he carried was all they\'d have for twenty days.'),
       ]),
       const SizedBox(height: 18),
       Text(lang.pick('Evde 5 oda var. Hepsinden toplam $carryLimit eşya taşıyabilirsin. Neyi seçersen, sığınakta sadece o olacak.', 'The house has 5 rooms. You can carry $carryLimit things in total from all of them. Whatever you choose is all you\'ll have in the bunker.'), style: TextStyles.bodyDim),
@@ -417,6 +418,47 @@ class _CarryBar extends StatelessWidget {
           ),
       ]),
     );
+  }
+}
+
+// ------------------------------------------------------------------ Gün 0 sonu: iki yığın
+class _Pack extends StatelessWidget {
+  final Game g;
+  const _Pack(this.g);
+  @override
+  Widget build(BuildContext context) {
+    Widget pile(String k, String title, List<(String, int)> items, Color c) => Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: BdCard(
+            onTap: () => gameStore.act((g) => g.choosePack(k)),
+            padding: const EdgeInsets.all(16),
+            borderColor: c.withValues(alpha: 0.6),
+            child: Row(children: [
+              _KeyDot(k),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: TextStyles.heading.copyWith(fontSize: 17)),
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final (id, q) in items) BdBadge('${itemName(id).v} ×$q', icon: itemIcon(id), color: Palette.paper),
+                  ]),
+                ]),
+              ),
+              const Icon(Icons.arrow_forward, color: Palette.paperDim),
+            ]),
+          ),
+        );
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2.4, child: BdImage(gameImage('scavenge'), alignment: const Alignment(0, -0.3)))),
+      const SizedBox(height: 14),
+      Text(lang.up(lang.pick('Kapağa son koşu', 'One last run')), style: TextStyles.title),
+      const SizedBox(height: 8),
+      PaperCard([const T('Masada iki yığın kalmıştı. Yalnızca birine vakit vardı.', 'Two piles were left on the table. Time for only one.')]),
+      const SizedBox(height: 16),
+      pile('A', lang.pick('Haber paketi', 'The news pile'), const [('radio', 1), ('canned', 4), ('playing_cards', 1)], Palette.ochre),
+      pile('B', lang.pick('Bakım paketi', 'The care pile'), const [('first_aid_kit', 1), ('water', 4), ('magazine', 1)], Palette.rust),
+    ]);
   }
 }
 
@@ -671,6 +713,10 @@ class _Evening extends StatelessWidget {
       Text(lang.pick('Günü bitirmeden önce aileyle ilgilen: moral, tedavi, keşif, tezgâh.', 'Before the day ends, look after the family: morale, care, scavenging, workbench.'), style: TextStyles.bodyDim),
       const SizedBox(height: 12),
       FamilyStrip(s),
+      if (g.sideEvent != null) ...[
+        const SizedBox(height: 14),
+        _SideCard(g),
+      ],
       if (g.offer != null) ...[
         const SizedBox(height: 14),
         _OfferCard(g),
@@ -732,6 +778,67 @@ void _sheet(BuildContext context, Widget child) => showModalBottomSheet(
       showDragHandle: true,
       builder: (_) => ConstrainedBox(constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8), child: child),
     );
+
+/// Akşam yan olayı: hikâyenin yanında küçük bir rastgele olay (seçimli).
+class _SideCard extends StatelessWidget {
+  final Game g;
+  const _SideCard(this.g);
+  @override
+  Widget build(BuildContext context) {
+    final e = g.sideEvent!;
+    final opts = g.sideOptions();
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Palette.concreteLight,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: Palette.paper.withValues(alpha: 0.18)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: Palette.paper.withValues(alpha: 0.08)),
+            child: const Icon(Icons.nights_stay_outlined, color: Palette.paper),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(lang.up(lang.pick('Bu akşam', 'This evening')), style: TextStyles.label.copyWith(color: Palette.paperDim)),
+              Text(e.title.v, style: TextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Text(g.sideText().v, style: TextStyles.body),
+        const SizedBox(height: 12),
+        for (final o in opts)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Opacity(
+              opacity: o.ok(g) ? 1 : 0.45,
+              child: BdCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                onTap: o.ok(g) ? () => showLines(context, gameStore.act((g) => g.resolveSide(o.key))) : null,
+                child: Row(children: [
+                  _KeyDot(o.key),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(o.label.v, style: TextStyles.body.copyWith(fontWeight: FontWeight.w600)),
+                      if (!o.ok(g) && o.hint != null) Text(lang.pick('Gerekli: ', 'Needs: ') + o.hint!.v, style: TextStyles.bodyDim.copyWith(fontSize: 12)),
+                    ]),
+                  ),
+                  Icon(o.ok(g) ? Icons.arrow_forward : Icons.lock_outline, size: 18, color: Palette.paperDim),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
 
 /// Akşam kapıya gelen takasçı: kim, ne istiyor, ne veriyor; Kabul / Pazarlık / Reddet.
 class _OfferCard extends StatelessWidget {

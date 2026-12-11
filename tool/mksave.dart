@@ -12,6 +12,7 @@ void main(List<String> a) {
     final bot = Rng(seed);
     g.startScavenge();
     botScavenge(g);
+    g.choosePack('A');
     while (g.s.phase != 'ended') {
       final r = g.suggestRation();
       g.applyRation(r.food, r.water);

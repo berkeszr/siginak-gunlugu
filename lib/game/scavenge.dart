@@ -12,7 +12,7 @@ class Room {
 }
 
 /// Gün 0'da bütün odalardan toplam taşınabilecek eşya sayısı.
-const carryLimit = 12;
+const carryLimit = 10;
 
 const rooms = <Room>[
   Room('kitchen', T('Mutfak', 'Kitchen'), T('Kemal dolapları tek tek açtı. Konserveler kendilerini seçtirmeyi bekliyordu.', 'Kemal flung the cupboards open. The cans were waiting to be chosen.'), [
@@ -104,6 +104,7 @@ extension Scavenge on Game {
     }
     s.flags['scavCarried'] = carriedCount;
     s.flags.remove('scav');
-    beginDay1();
+    // Gün 0 videosundaki gibi: masada iki yığın kaldı, yalnızca birine vakit var (choosePack → Gün 1).
+    s.phase = 'pack';
   }
 }

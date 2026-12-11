@@ -27,8 +27,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       'cover',
       Txt('Gri Ateş', 'Grey Fever'),
-      Txt('Sıradan bir salı akşamı bütün telefonlar aynı anda öttü. Havaya bir virüs karıştı. Dışarısı en az kırk gün tehlikeli.',
-          'One ordinary Tuesday every phone went off at once. A virus is in the air. Outside will be deadly for at least forty days.'),
+      Txt('Sıradan bir salı akşamı bütün telefonlar aynı anda öttü. Havaya bir virüs karıştı. Dışarısı en az yirmi gün tehlikeli.',
+          'One ordinary Tuesday every phone went off at once. A virus is in the air. Outside will be deadly for at least twenty days.'),
     ),
     (
       'bunker',
@@ -39,8 +39,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       'family',
       Txt('Her gün bir karar', 'Every day, a choice'),
-      Txt('Yemeği paylaştır, kapıyı çalana karar ver, birini dışarı gönder. Her seçimin bir sonucu var, bazen günler sonra. Aileyi kırk gün hem hayatta hem aklı başında tut.',
-          'Share the food, decide who gets in, send someone out. Every choice has a consequence, sometimes days later. Keep the family alive, and sane, for forty days.'),
+      Txt('Yemeği paylaştır, kapıyı çalana karar ver, birini dışarı gönder. Her seçimin bir sonucu var, bazen günler sonra. Aileyi yirmi gün hem hayatta hem aklı başında tut.',
+          'Share the food, decide who gets in, send someone out. Every choice has a consequence, sometimes days later. Keep the family alive, and sane, for twenty days.'),
     ),
   ];
 
@@ -187,8 +187,8 @@ class TipBanner extends StatelessWidget {
 
 class Tips {
   static const scavenge = Txt(
-    'Bütün odalardan toplam 12 eşya taşıyabilirsin; sağ üstteki sayaç kaç tane aldığını gösterir. Gaz maskesini unutma: maskesiz keşfe çıkan çoğu zaman hasta döner.',
-    'You can carry 12 things in total from all rooms; the counter at the top right shows how many you have. Don\'t forget the gas mask: scavenging without it often ends in fever.',
+    'Bütün odalardan toplam 10 eşya taşıyabilirsin; sağ üstteki sayaç kaç tane aldığını gösterir. Gaz maskesini unutma: maskesiz keşfe çıkan çoğu zaman hasta döner.',
+    'You can carry 10 things in total from all rooms; the counter at the top right shows how many you have. Don\'t forget the gas mask: scavenging without it often ends in fever.',
   );
   static const morning = Txt(
     'Yemek ve su önerisi hazır. 3 gün susuz ya da 4 gün aç kalan kişinin sağlığı düşer. Değiştirmek için çatal ve damla ikonlarına dokun.',

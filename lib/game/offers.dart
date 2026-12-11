@@ -2,6 +2,7 @@
 // Teklif ailenin elinde fazla olandan ister, eksik olanı verir. Kabul / Pazarlık / Reddet.
 // Hurdacı (E14) günlerinde gelmez. Gün bitince teklif geçer.
 import 'engine.dart';
+import 'story.dart';
 
 /// Bir günün akşamında ziyaretçi gelme ihtimali; birinin akıl sağlığı 35'in altındaysa daha sık.
 const offerChance = 0.5;
@@ -78,7 +79,7 @@ extension Offers on Game {
   void rollOffer() {
     s.flags.remove('offer');
     final low = s.present.any((c) => c.sanity < 35);
-    if (s.day < 2 || s.eventId == 'E14' || !r.chance(low ? offerChanceLowMorale : offerChance)) return;
+    if (s.day < 2 || s.day >= Game.lastDay || visitorDays.contains(s.day) || !r.chance(low ? offerChanceLowMorale : offerChance)) return;
     final o = _makeOffer();
     if (o != null) s.flags['offer'] = o;
   }
@@ -120,7 +121,9 @@ extension Offers on Game {
       final have = pieces(s, give);
       final maxGive = (give == 'canned' || give == 'water') ? (have - 3).clamp(1, 3) : have.clamp(1, 2);
       final giveQ = r.range(1, maxGive);
-      final worth = _value[give]! * giveQ * v.generosity * (0.85 + r.next() * 0.3);
+      // Perde ilerledikçe takaslar pahalanır (1.1 → 0.85).
+      const actPrice = [1.0, 1.1, 1.0, 0.92, 0.85];
+      final worth = _value[give]! * giveQ * v.generosity * actPrice[actOf(s.day)] * (0.85 + r.next() * 0.3);
       final getQ = (worth / _value[get]!).round();
       if (getQ < 1 || getQ > 6) continue;
       return {'v': v.id, 'give': give, 'giveQ': giveQ, 'get': get, 'getQ': getQ, 'haggled': false};

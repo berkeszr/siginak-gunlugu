@@ -24,20 +24,20 @@ class CharacterInfo {
 }
 
 class SeriesInfo {
-  static const title = Txt('Sığınak Günlüğü', 'Bunker Diaries');
+  static const title = Txt('Hold the Hatch', 'Hold the Hatch');
   static const logline = Txt(
     'Havaya gri bir ateş karıştı. Aydın ailesi, dedenin herkesin dalga geçtiği bahçe sığınağına son dakikalarda kapabildikleriyle indi. Her gün bir kapı çalınır, bir karar verilir.',
     'A grey fever is in the air. The Aydın family runs down to Grandpa\'s much-mocked garden bunker with whatever they could grab. Every day someone knocks, and someone has to decide.',
   );
-  static const goal = Txt('40 gün. Hem hayatta, hem aklı başında.', '40 days. Alive, and still sane.');
+  static const goal = Txt('20 gün. Hem hayatta, hem aklı başında.', '20 days. Alive, and still sane.');
   static const tags = [Txt('Kara mizah', 'Dark comedy'), Txt('Gerilim', 'Thriller'), Txt('Seçimli', 'Interactive')];
-  static const totalDays = 40;
+  static const totalDays = 20;
 
   static const characters = [
     CharacterInfo('kemal', Txt('Kemal', 'Kemal'), Txt('Baba · elektrikçi', 'Dad · electrician')),
     CharacterInfo('selin', Txt('Selin', 'Selin'), Txt('Anne · hemşire', 'Mom · nurse')),
     CharacterInfo('defne', Txt('Defne', 'Defne'), Txt('16 · en hızlısı', '16 · the fastest')),
-    CharacterInfo('can', Txt('Can', 'Can'), Txt('8 · moral kaynağı', '8 · the morale')),
+    CharacterInfo('can', Txt('Can', 'Jan'), Txt('8 · moral kaynağı', '8 · the morale')),
     CharacterInfo('havuc', Txt('Havuç', 'Carrot'), Txt('Pelüş tavşan · aile üyesi', 'Plush rabbit · family')),
   ];
 }

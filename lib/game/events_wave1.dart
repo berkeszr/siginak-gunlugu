@@ -46,7 +46,7 @@ final wave1 = <Ev>[
             Opt('B', const T('Sadece izle', 'Just watch'), (g) {
               if (g.s.eventData['helped'] == true) { g.gain('water', 3); g.gain('canned', 2); }
               g.sanityAll(3);
-              g.say(const T('Işık bir süre daha yandı, sonra söndü. Can "Bize el sallıyorlar," dedi.', 'The light blinked a while longer, then went out. Can said, "They\'re waving at us."'));
+              g.say(const T('Işık bir süre daha yandı, sonra söndü. Can "Bize el sallıyorlar," dedi.', 'The light blinked a while longer, then went out. Jan said, "They\'re waving at us."'));
             }),
           ],
       forcedOnly: true, maxUses: 1, image: 'e31'),
@@ -76,7 +76,7 @@ final wave1 = <Ev>[
               g.sanityAll(10);
               g.sanity('can', -5);
               g.gain('canned', 4); g.gain('first_aid_kit', 3);
-              g.say(const T('Emir, Can\'a sarıldı ve kulağına bir şey fısıldadı. Can kimseye söylemedi. Murat bey kapağın önüne bir çanta bıraktı.', 'Emir hugged Can and whispered something. Can never told anyone what. Mr Yılmaz left a bag by the hatch.'));
+              g.say(const T('Emir, Can\'a sarıldı ve kulağına bir şey fısıldadı. Can kimseye söylemedi. Murat bey kapağın önüne bir çanta bıraktı.', 'Emir hugged Jan and whispered something. Jan never told anyone what. Mr Yılmaz left a bag by the hatch.'));
             }),
             Opt('B', const T('Babası da yanımıza insin', 'His father joins us'), (g) {
               g.s.chars['emir']?.addSanity(30);
@@ -121,7 +121,7 @@ final wave1 = <Ev>[
             }, req: (g) => g.able('kemal') != null && g.working('toolbox'), hint: const T('Kemal ve alet çantası', 'Kemal and toolbox')),
             Opt('B', const T('Bazı duvarlar kapalı kalmalı', 'Some walls should stay shut'), (g) {
               g.sanity('can', -5);
-              g.say(const T('Can bir hafta boyunca o duvara kulağını dayadı.', 'For a week Can kept his ear pressed to that wall.'));
+              g.say(const T('Can bir hafta boyunca o duvara kulağını dayadı.', 'For a week Jan kept his ear pressed to that wall.'));
             }),
           ],
       when: (g) => g.s.flags['diaryMap'] == true, maxUses: 1, cooldown: 0, weight: 25, image: 'e23'),
@@ -226,15 +226,15 @@ final wave1 = <Ev>[
       (g) => [
             Opt('A', const T('Gül, iltifat et', 'Laugh it off, compliment her'), (g) { g.sanity('defne', 10); g.sanity('kemal', -3); g.say(const T('"Asker gibi olmuşsun." Defne bunu iltifat saydı.', '"You look like a soldier." Defne took it as a compliment.')); }),
             Opt('B', const T('Azar', 'Scold her'), (g) { g.sanity('defne', -10); g.sanity('kemal', 3); g.say(const T('Defne ranzanın üstüne çıktı ve perdeyi çekti. Perde yoktu. Battaniye vardı.', 'Defne climbed onto the bunk and pulled the curtain. There was no curtain. There was a blanket.')); }),
-            Opt('C', const T('Can da kestirmek istesin', 'Can wants one too'), (g) { g.sanity('can', 8); g.sanity('defne', 8); g.sanity('selin', -5); g.say(const T('Akşama iki tane asker vardı. Selin fotoğraf çekemediği için üzüldü.', 'By evening there were two soldiers. Selin was sad she couldn\'t take a photo.')); }, req: (g) => _p(g, 'can'), hint: const T('Can', 'Can')),
+            Opt('C', const T('Can da kestirmek istesin', 'Jan wants one too'), (g) { g.sanity('can', 8); g.sanity('defne', 8); g.sanity('selin', -5); g.say(const T('Akşama iki tane asker vardı. Selin fotoğraf çekemediği için üzüldü.', 'By evening there were two soldiers. Selin was sad she couldn\'t take a photo.')); }, req: (g) => _p(g, 'can'), hint: const T('Can', 'Jan')),
           ],
       when: (g) => _p(g, 'defne') && g.day >= 5, maxUses: 1, image: 'e20'),
 
   Ev('E45', const T('Havuç Konuşuyor', 'Carrot Speaks'),
-      (g) => const T('Can sabah ciddi bir yüzle anlattı: "Havuç gece konuştu. Dedi ki duvarın içinde bir şey var."', 'Can reported with a serious face: "Carrot talked last night. He said there\'s something inside the wall."'),
+      (g) => const T('Can sabah ciddi bir yüzle anlattı: "Havuç gece konuştu. Dedi ki duvarın içinde bir şey var."', 'Jan reported with a serious face: "Carrot talked last night. He said there\'s something inside the wall."'),
       (g) => [
-            Opt('A', const T('Havuç\'a inan', 'Believe Carrot'), (g) { g.sanity('can', 10); g.s.flags['zulaBoost'] = g.day; g.say(const T('Kemal Havuç\'a "Hangi duvar?" diye sordu. Havuç sessiz kaldı. Can işaret etti.', 'Kemal asked Carrot, "Which wall?" Carrot stayed quiet. Can pointed.')); }),
-            Opt('B', const T('"Tavşanlar konuşmaz"', '"Rabbits don\'t talk"'), (g) { g.sanity('can', -10); g.say(const T('"Sen öyle san," dedi Can. Havuç da öyle baktı.', '"That\'s what you think," said Can. Carrot looked the same.')); }),
+            Opt('A', const T('Havuç\'a inan', 'Believe Carrot'), (g) { g.sanity('can', 10); g.s.flags['zulaBoost'] = g.day; g.say(const T('Kemal Havuç\'a "Hangi duvar?" diye sordu. Havuç sessiz kaldı. Can işaret etti.', 'Kemal asked Carrot, "Which wall?" Carrot stayed quiet. Jan pointed.')); }),
+            Opt('B', const T('"Tavşanlar konuşmaz"', '"Rabbits don\'t talk"'), (g) { g.sanity('can', -10); g.say(const T('"Sen öyle san," dedi Can. Havuç da öyle baktı.', '"That\'s what you think," said Jan. Carrot looked the same.')); }),
           ],
       when: (g) => _p(g, 'can') && g.s.n('havuc') > 0 && (g.s.flags['zula'] as int) < 5, maxUses: 1, image: 'e18'),
 
@@ -259,7 +259,7 @@ final wave1 = <Ev>[
       when: (g) => g.radioOn && _p(g, 'selin') && g.day >= 10, maxUses: 1, image: 'e24'),
 
   Ev('E48', const T('Diş Perisi', 'The Tooth Fairy'),
-      (g) => const T('Can\'ın bir dişi daha düştü. Avucunda tutuyor. "Diş perisi sığınağa gelebilir mi? Maskesi var mı?"', 'Another of Can\'s teeth fell out. He holds it in his palm. "Can the tooth fairy come to a bunker? Does she have a mask?"'),
+      (g) => const T('Can\'ın bir dişi daha düştü. Avucunda tutuyor. "Diş perisi sığınağa gelebilir mi? Maskesi var mı?"', 'Another of Jan\'s teeth fell out. He holds it in his palm. "Jan the tooth fairy come to a bunker? Does she have a mask?"'),
       (g) => [
             Opt('A', const T('Diş perisi gelsin', 'The tooth fairy comes'), (g) {
               final gift = g.s.n('playing_cards') > 0 ? 'playing_cards' : 'canned';
@@ -267,14 +267,14 @@ final wave1 = <Ev>[
               g.sanity('can', 15); g.sanity('defne', 5);
               g.say(const T('Sabah yastığın altında bir hediye ve Defne\'nin el yazısıyla bir not vardı: "Maskem var. —D.P."', 'In the morning there was a gift under his pillow and a note in Defne\'s handwriting: "I have a mask. —T.F."'));
             }, req: (g) => g.s.n('playing_cards') > 0 || g.s.n('canned') > 0),
-            Opt('B', const T('Gerçeği söyle', 'Tell the truth'), (g) { g.sanity('can', -5); g.sanity('defne', 3); g.say(const T('Can dişi Havuç\'a verdi. "Sen sakla."', 'Can gave the tooth to Carrot. "You keep it."')); }),
+            Opt('B', const T('Gerçeği söyle', 'Tell the truth'), (g) { g.sanity('can', -5); g.sanity('defne', 3); g.say(const T('Can dişi Havuç\'a verdi. "Sen sakla."', 'Jan gave the tooth to Carrot. "You keep it."')); }),
           ],
       when: (g) => _p(g, 'can') && g.day >= 6, maxUses: 1, image: 'e27'),
 
   Ev('E49', const T('Okunan Günlük', 'The Diary, Read Aloud'),
-      (g) => const T('Can, Defne\'nin günlüğünü buldu ve yüksek sesle okumaya başladı: "Bugün babam yine ampulle konuştu ve…" Defne ranzadan uçtu.', 'Can found Defne\'s diary and started reading it out loud: "Today Dad talked to the light bulb again and…" Defne flew off the bunk.'),
+      (g) => const T('Can, Defne\'nin günlüğünü buldu ve yüksek sesle okumaya başladı: "Bugün babam yine ampulle konuştu ve…" Defne ranzadan uçtu.', 'Jan found Defne\'s diary and started reading it out loud: "Today Dad talked to the light bulb again and…" Defne flew off the bunk.'),
       (g) => [
-            Opt('A', const T('Defne affetsin', 'Defne forgives'), (g) { g.sanity('defne', -5); g.sanity('can', 5); g.say(const T('Defne günlüğü geri aldı ve Can\'a bir sayfa verdi: "Kendi günlüğünü yaz."', 'Defne took it back and gave Can a page: "Write your own diary."')); }),
+            Opt('A', const T('Defne affetsin', 'Defne forgives'), (g) { g.sanity('defne', -5); g.sanity('can', 5); g.say(const T('Defne günlüğü geri aldı ve Can\'a bir sayfa verdi: "Kendi günlüğünü yaz."', 'Defne took it back and gave Jan a page: "Write your own diary."')); }),
             Opt('B', const T('Kemal kendi utanç verici notunu okusun', 'Kemal reads his own embarrassing note'), (g) { g.sanity('kemal', -5); g.sanityAll(6, except: 'kemal'); g.say(const T('Kemal 1998\'de Selin\'e yazdığı şiiri ezbere okudu. Herkes güldü, Selin en çok.', 'Kemal recited the poem he wrote Selin in 1998. Everyone laughed, Selin hardest.')); }, req: (g) => _p(g, 'kemal'), hint: const T('Kemal', 'Kemal')),
             Opt('C', const T('Kavga etsinler', 'Let them fight it out'), (g) { g.sanity('defne', -12); g.sanity('can', -10); g.say(const T('Bağırış, gözyaşı, bir de yırtılan sayfa. Akşama kadar kimse konuşmadı.', 'Shouting, tears and a torn page. Nobody spoke till evening.')); }),
           ],
@@ -284,11 +284,11 @@ final wave1 = <Ev>[
   Ev('E50', const T('Borudaki Nefes', 'Breathing in the Pipe'),
       (g) => g.vary('E50', const [
             T('Gece havalandırma borusundan bir nefes sesi geliyor. Düzenli. Sakin. Kimse uyuyamıyor.', 'At night, breathing comes through the vent pipe. Steady. Calm. Nobody can sleep.'),
-            T('Borudaki nefes geri döndü. Can yorganını başına çekti.', 'The breathing in the pipe is back. Can pulled the blanket over his head.'),
+            T('Borudaki nefes geri döndü. Can yorganını başına çekti.', 'The breathing in the pipe is back. Jan pulled the blanket over his head.'),
           ]),
       (g) => [
             Opt('A', const T('Kemal baksın', 'Kemal checks'), (g) {
-              if (g.r.chance(0.7)) { g.sanityAll(8); g.say(const T('Borunun ağzında bir kirpi. Can ona "Nuri" adını verdi. İki Nuri oldu.', 'A hedgehog in the pipe. Can named it "Nuri". Now there are two Nuris.')); }
+              if (g.r.chance(0.7)) { g.sanityAll(8); g.say(const T('Borunun ağzında bir kirpi. Can ona "Nuri" adını verdi. İki Nuri oldu.', 'A hedgehog in the pipe. Jan named it "Nuri". Now there are two Nuris.')); }
               else { g.say(const T('Rüzgârmış. Yine de kimse rahatlamadı.', 'Just the wind. Nobody relaxed anyway.')); }
             }, req: (g) => g.able('kemal') != null, hint: const T('Kemal', 'Kemal')),
             Opt('B', const T('Duymazdan gel', 'Ignore it'), (g) { g.sanityAll(-3); g.say(const T('Sabaha kadar herkes nefesini o sese uydurdu.', 'Till dawn everyone breathed in time with it.')); }),
@@ -334,13 +334,13 @@ final wave1 = <Ev>[
       when: (g) => _between(g, 11, 28), maxUses: 2, cooldown: 8, image: 'e13'),
 
   Ev('E54', const T('Aç Köpek', 'The Hungry Dog'),
-      (g) => const T('Kapağın önünde zayıf, kara bir köpek. Havlamıyor. Sadece bekliyor. O geceki kazıyan köpek mi? Can öyle olduğuna emin.', 'A thin black dog sits by the hatch. Not barking. Just waiting. The dog from that night? Can is sure of it.'),
+      (g) => const T('Kapağın önünde zayıf, kara bir köpek. Havlamıyor. Sadece bekliyor. O geceki kazıyan köpek mi? Can öyle olduğuna emin.', 'A thin black dog sits by the hatch. Not barking. Just waiting. The dog from that night? Jan is sure of it.'),
       (g) => [
             Opt('A', const T('Bir konserve ver', 'Give it a can'), (g) {
               g.lose('canned', 1);
               g.s.flags['dog'] = true;
               g.sanity('can', 10);
-              g.say(const T('Köpek yedi ve kapağın yanına kıvrıldı. Artık gece birisi yaklaşırsa havlıyor. Can ona "Bekçi" adını verdi.', 'The dog ate and curled up by the hatch. Now it barks if anyone comes near at night. Can named it "Guard".'));
+              g.say(const T('Köpek yedi ve kapağın yanına kıvrıldı. Artık gece birisi yaklaşırsa havlıyor. Can ona "Bekçi" adını verdi.', 'The dog ate and curled up by the hatch. Now it barks if anyone comes near at night. Jan named it "Guard".'));
             }, req: (g) => g.s.n('canned') > 0, hint: const T('Konserve', 'Canned food')),
             Opt('B', const T('Kovala', 'Shoo it'), (g) { g.sanity('can', -8); g.say(const T('Köpek gitti. Ertesi gün yine geldi. Sonra gelmedi.', 'The dog left. Came back next day. Then didn\'t.')); }),
           ],
@@ -355,7 +355,7 @@ final wave1 = <Ev>[
       when: (g) => g.radioOn && _between(g, 10, 30), maxUses: 1, image: 'e06'),
 
   Ev('E56', const T('Duvardaki Çatlak', 'The Crack in the Wall'),
-      (g) => const T('Köşedeki çatlak büyüdü. İçinden ince, gri bir sis sızıyor. Can parmağını yaklaştırdı; Selin elini yakaladı.', 'The crack in the corner has grown. A thin grey mist seeps through. Can reached for it; Selin caught his hand.'),
+      (g) => const T('Köşedeki çatlak büyüdü. İçinden ince, gri bir sis sızıyor. Can parmağını yaklaştırdı; Selin elini yakaladı.', 'The crack in the corner has grown. A thin grey mist seeps through. Jan reached for it; Selin caught his hand.'),
       (g) => [
             Opt('A', const T('Koli bandıyla kapat', 'Seal it with tape'), (g) { g.lose('duct_tape', 1); g.say(const T('Üç kat bant. Sis durdu.', 'Three layers of tape. The mist stopped.')); }, req: (g) => g.s.n('duct_tape') > 0, hint: const T('Koli bandı', 'Duct tape')),
             Opt('B', const T('Battaniye tıkıştır', 'Stuff a blanket in'), (g) { g.lose('blanket', 1); g.say(const T('Battaniye gitti, sis de.', 'The blanket\'s gone. So is the mist.')); }, req: (g) => g.s.n('blanket') > 0, hint: const T('Battaniye', 'Blankets')),
@@ -365,14 +365,14 @@ final wave1 = <Ev>[
 
   // ---------------------------------------------------------------- Geç dönem (26–40)
   Ev('E57', const T('Büyük Sessizlik', 'The Great Silence'),
-      (g) => const T('Bugün dışarıdan hiçbir ses gelmedi. Ne dron, ne öksürük, ne rüzgâr. Can fısıldayarak sordu: "Herkes gitti mi?"', 'Not a sound from outside today. No drones, no coughing, no wind. Can whispered: "Has everyone gone?"'),
+      (g) => const T('Bugün dışarıdan hiçbir ses gelmedi. Ne dron, ne öksürük, ne rüzgâr. Can fısıldayarak sordu: "Herkes gitti mi?"', 'Not a sound from outside today. No drones, no coughing, no wind. Jan whispered: "Has everyone gone?"'),
       (g) => [
             Opt('A', const T('Kemal dede hikâyeleri anlatsın', 'Kemal tells Grandpa stories'), (g) { g.sanityAll(8); g.say(const T('Dede bir keresinde bir keçiyle iddiaya girip kaybetmiş. Detaylar her anlatımda değişti.', 'Grandpa once lost a bet to a goat. The details changed with every telling.')); }),
-            Opt('B', const T('Dışarıdaki ilk günü planlayın', 'Plan the first day outside'), (g) { g.sanityAll(5); g.sanity('defne', 10); g.say(const T('Duvara kömürle bir liste: dondurma, deniz, Zeynep, gerçek bir duş. Can "Havuç\'a havuç" ekledi.', 'A charcoal list on the wall: ice cream, the sea, Zeynep, a real shower. Can added "a carrot for Carrot".')); }),
+            Opt('B', const T('Dışarıdaki ilk günü planlayın', 'Plan the first day outside'), (g) { g.sanityAll(5); g.sanity('defne', 10); g.say(const T('Duvara kömürle bir liste: dondurma, deniz, Zeynep, gerçek bir duş. Can "Havuç\'a havuç" ekledi.', 'A charcoal list on the wall: ice cream, the sea, Zeynep, a real shower. Jan added "a carrot for Carrot".')); }),
           ],
       when: (g) => _between(g, 24, 40), maxUses: 1, image: 'e00'),
 
-  Ev('E58', const T('Son Konserve', 'The Last Can'),
+  Ev('E58', const T('Son Konserve', 'The Last Jan'),
       (g) => const T('Rafta tek bir konserve kaldı. Herkes ona bakıyor ve kimse bakmıyormuş gibi yapıyor.', 'One can left on the shelf. Everyone is looking at it and pretending not to.'),
       (g) => [
             Opt('A', const T('Çocuklara', 'For the kids'), (g) {
@@ -416,9 +416,9 @@ final wave1 = <Ev>[
 
   // ---------------------------------------------------------------- Nadir olaylar
   Ev('E61', const T('Çorap Gizemi', 'The Sock Mystery'),
-      (g) => const T('Bir haftadır çoraplar teker teker kayboluyor. Kemal\'in üç, Selin\'in iki, Can\'ın hepsi. Sığınakta bir çorap hırsızı var.', 'For a week socks have been vanishing one by one. Three of Kemal\'s, two of Selin\'s, all of Can\'s. There\'s a sock thief in the bunker.'),
+      (g) => const T('Bir haftadır çoraplar teker teker kayboluyor. Kemal\'in üç, Selin\'in iki, Can\'ın hepsi. Sığınakta bir çorap hırsızı var.', 'For a week socks have been vanishing one by one. Three of Kemal\'s, two of Selin\'s, all of Jan\'s. There\'s a sock thief in the bunker.'),
       (g) => [
-            Opt('A', const T('Soruşturma başlat', 'Open an investigation'), (g) { g.sanityAll(10); g.gain('canned', 1); g.say(const T('Ranzanın arkasında bir yuva: bütün çoraplar, Havuç\'un "yatağı" olarak. Bir de unutulmuş bir konserve. Can suçu Havuç\'a attı.', 'Behind the bunk, a nest: every sock, arranged as Carrot\'s "bed". Plus a forgotten can. Can blamed Carrot.')); }),
+            Opt('A', const T('Soruşturma başlat', 'Open an investigation'), (g) { g.sanityAll(10); g.gain('canned', 1); g.say(const T('Ranzanın arkasında bir yuva: bütün çoraplar, Havuç\'un "yatağı" olarak. Bir de unutulmuş bir konserve. Can suçu Havuç\'a attı.', 'Behind the bunk, a nest: every sock, arranged as Carrot\'s "bed". Plus a forgotten can. Jan blamed Carrot.')); }),
             Opt('B', const T('Çoraplar gelir geçer', 'Socks come and go'), (g) { g.sanityAll(2); g.say(const T('Kemal çoraplarını ayakkabısında uyumaya başladı.', 'Kemal started sleeping with his socks in his shoes.')); }),
           ],
       when: (g) => g.day >= 7 && _p(g, 'can'), maxUses: 1, weight: 3, image: 'e18'),
@@ -429,7 +429,7 @@ final wave1 = <Ev>[
             Opt('A', const T('Cevap yaz', 'Write back'), (g) {
               g.sanityAll(10);
               if (g.r.chance(0.3)) { _rescueUp(g); g.say(const T('İki gün sonra güvercin yine geldi: "Biz Ahmet değiliz ama konvoy kuzeyden geçiyor. İyi şanslar."', 'Two days later the pigeon was back: "We\'re not Ahmet but the convoy takes the north road. Good luck."')); }
-              else { g.say(const T('Can mektuba Havuç\'un resmini çizdi. Güvercin havalandı.', 'Can drew Carrot on the reply. The pigeon flew off.')); }
+              else { g.say(const T('Can mektuba Havuç\'un resmini çizdi. Güvercin havalandı.', 'Jan drew Carrot on the reply. The pigeon flew off.')); }
             }, req: (g) => g.s.n('diary') > 0, hint: const T('Defter ve kalem', 'Diary & pen')),
             Opt('B', const T('Uçup gitsin', 'Let it fly'), (g) { g.sanityAll(3); g.say(const T('Güvercin bir tur attı ve gitti. Kimse Ahmet amcayı tanımıyordu.', 'The pigeon circled once and left. Nobody knew any Uncle Ahmet.')); }),
           ],

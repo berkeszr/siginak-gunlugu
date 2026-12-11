@@ -90,7 +90,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   Text(lang.up(lang.pick('Hikâye devam ediyor', 'The story goes on')), style: TextStyles.display.copyWith(fontSize: 28)),
                   const SizedBox(height: 8),
                   Text(
-                    lang.pick('Aydın ailesi ${s.day} gün dayandı. Kırka daha ${Game.lastDay - s.day} gün var.', 'The Aydıns have lasted ${s.day} days. ${Game.lastDay - s.day} more to go.'),
+                    lang.pick('Aydın ailesi ${s.day} gün dayandı. Yirmiye daha ${Game.lastDay - s.day} gün var.', 'The Aydıns have lasted ${s.day} days. ${Game.lastDay - s.day} more to go.'),
                     style: TextStyles.body.copyWith(fontSize: 16),
                   ),
                   const SizedBox(height: 14),
@@ -113,7 +113,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
                   ],
                   const SizedBox(height: 18),
                   for (final (icon, tr, en) in const [
-                    (Icons.calendar_month, '40. güne kadar oyna', 'Play all the way to day 40'),
+                    (Icons.calendar_month, '20. güne kadar oyna', 'Play all the way to day 20'),
                     (Icons.auto_stories, '120 olay, 8 hikâye zinciri', '120 events, 8 story chains'),
                     (Icons.flag, '10 farklı son', '10 different endings'),
                     (Icons.block, 'Reklam yok, abonelik yok: tek seferlik ödeme', 'No ads, no subscription: pay once'),

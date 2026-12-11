@@ -18,7 +18,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
   final prefs = await SharedPreferences.getInstance();
-  lang.value = prefs.getString('lang') ?? 'tr';
+  lang.value = prefs.getString('lang') ?? 'en';
   lang.addListener(() => prefs.setString('lang', lang.value));
   api = GameApi();
   await gameStore.load();

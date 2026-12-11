@@ -103,7 +103,7 @@ class GameHome extends StatelessWidget {
                 (Icons.wb_sunny_outlined, lang.pick('Her sabah yemeği ve suyu paylaştır.', 'Every morning, share out food and water.')),
                 (Icons.door_front_door_outlined, lang.pick('Her gün bir olay olur: kapı çalınır, bir şey bozulur, biri hastalanır. İki seçenekten birini seç.', 'Every day something happens: a knock, a breakdown, a fever. Pick one of the options.')),
                 (Icons.hiking, lang.pick('Akşam birini keşfe gönder, moral eşyası kullan, hastaları tedavi et.', 'In the evening send someone scavenging, use morale items, treat the sick.')),
-                (Icons.flag_outlined, lang.pick('Amaç: 40 gün boyunca hem hayatta hem aklı başında kalmak.', 'Goal: stay alive, and sane, for 40 days.')),
+                (Icons.flag_outlined, lang.pick('Amaç: 20 gün boyunca hem hayatta hem aklı başında kalmak.', 'Goal: stay alive, and sane, for 20 days.')),
               ])
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),

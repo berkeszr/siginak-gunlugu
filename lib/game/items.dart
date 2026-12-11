@@ -71,7 +71,7 @@ const charNames = <String, T>{
   'kemal': T('Kemal', 'Kemal'),
   'selin': T('Selin', 'Selin'),
   'defne': T('Defne', 'Defne'),
-  'can': T('Can', 'Can'),
+  'can': T('Can', 'Jan'),
   'emir': T('Emir', 'Emir'),
 };
 T nameOf(String id) => charNames[id] ?? T(id, id);

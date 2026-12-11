@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// Uygulama dili ve altyazı dili (TR/EN). Ses şimdilik yalnızca İngilizce.
 class Lang extends ValueNotifier<String> {
-  Lang() : super('tr');
+  Lang() : super('en');
   bool get tr => value == 'tr';
   String t(String key) => (_strings[key] ?? const {})[value] ?? key;
   String pick(String trText, String enText) => tr ? trText : enText;
@@ -11,7 +11,7 @@ class Lang extends ValueNotifier<String> {
 final lang = Lang();
 
 const Map<String, Map<String, String>> _strings = {
-  'app_title': {'tr': 'Sığınak Günlüğü', 'en': 'Bunker Diaries'},
+  'app_title': {'tr': 'Hold the Hatch', 'en': 'Hold the Hatch'},
   'episodes': {'tr': 'Bölümler', 'en': 'Episodes'},
   'family': {'tr': 'Aile ve envanter', 'en': 'Family & inventory'},
   'day': {'tr': 'Gün', 'en': 'Day'},
@@ -122,5 +122,5 @@ const Map<String, Map<String, String>> charNames = {
   'kemal': {'tr': 'Kemal', 'en': 'Kemal'},
   'selin': {'tr': 'Selin', 'en': 'Selin'},
   'defne': {'tr': 'Defne', 'en': 'Defne'},
-  'can': {'tr': 'Can', 'en': 'Can'},
+  'can': {'tr': 'Can', 'en': 'Jan'},
 };

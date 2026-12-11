@@ -4,6 +4,7 @@ import 'core.dart';
 import 'offers.dart';
 import 'items.dart';
 import 'events.dart';
+import 'story.dart';
 import 'texts.dart';
 
 export 'core.dart';
@@ -40,8 +41,8 @@ class Game {
   final GameState s;
   Game(this.s);
 
-  static const lastDay = 40;
-  static const convoyDay = 32;
+  /// Sabit hikâye 20 gün sürer (story.dart). Konvoy 20. günün olayıdır (S20).
+  static const lastDay = 20;
 
   Rng get r => s.rng;
   int get day => s.day;
@@ -182,6 +183,7 @@ class Game {
     s.eventLast[id] = s.day;
     events[id]!.prepare?.call(this);
     rollOffer(); // akşam kapıya takasçı gelebilir (offers.dart)
+    _rollSide();
     s.morning = List.of(_out);
     s.phase = 'morning';
   }
@@ -189,30 +191,33 @@ class Game {
   Map<String, dynamic> _forcedData = {};
   bool _usable(Ev e) => e.when(this) && (s.eventUses[e.id] ?? 0) < e.maxUses && e.options(this).where((o) => o.ok(this)).length >= 2;
 
+  /// Günün ana olayı: sabit hikâye (story.dart). Takvim dışı bir günde eski rastgele seçime düşer.
   String _pickEvent() {
-    final forced = s.flags['forced'] as List;
     _forcedData = {};
+    final story = storyDays[s.day];
+    if (story != null) return story;
+    return _pickRandom() ?? 'E00';
+  }
+
+  /// Akşam yan olayı ihtimali (gün 2'den itibaren, perdeye göre).
+  static const sideChance = [0.0, 0.45, 0.5, 0.55, 0.45];
+
+  /// Rastgele olay: önce bekleyen zincir olayları, sonra ağırlıklı havuz. Hikâyenin kullandığı olaylar çıkmaz.
+  String? _pickRandom() {
+    final forced = s.flags['forced'] as List;
     while (forced.isNotEmpty) {
       final f = Map<String, dynamic>.from(forced.removeAt(0) as Map);
       final id = f.remove('id') as String;
       final e = events[id];
-      if (e != null && e.when(this) && (f['char'] == null || s.chars[f['char']]?.alive == true)) {
+      if (e != null && !storySources.contains(id) && e.when(this) && (f['char'] == null || s.chars[f['char']]?.alive == true)) {
         _forcedData = f;
         return id;
       }
     }
-    if (s.day == convoyDay && (s.flags['rescue'] as int) >= 2) return 'E31';
-    if ([7, 14, 21].contains(s.day) && radioOn) return 'E16';
-    if (s.day == 1 && events['E01']!.when(this)) return 'E01';
-    if (s.day == 2 && events['E07']!.when(this)) return 'E07';
-    if (s.day >= (s.flags['nextTrader'] as int)) {
-      s.flags['nextTrader'] = s.day + 4 + r.range(0, 2);
-      return 'E14';
-    }
     final cands = events.values
-        .where((e) => !e.forcedOnly && _usable(e) && s.day - (s.eventLast[e.id] ?? -99) >= e.cooldown)
+        .where((e) => !e.forcedOnly && !storySources.contains(e.id) && !e.id.startsWith('S') && _usable(e) && s.day - (s.eventLast[e.id] ?? -99) >= e.cooldown)
         .toList();
-    if (cands.isEmpty) return 'E00';
+    if (cands.isEmpty) return null;
     final total = cands.fold<int>(0, (a, e) => a + e.weight);
     var x = r.next() * total;
     for (final e in cands) {
@@ -257,7 +262,7 @@ class Game {
       if (c == null) continue;
       if (!_takeMeal()) break;
       if (c.id == 'can' && c.crisis && r.chance(0.5)) {
-        say(const T('Can tabağını Havuç\'a itti. Yemedi.', 'Can pushed his bowl towards Carrot. He didn\'t eat.'));
+        say(const T('Can tabağını Havuç\'a itti. Yemedi.', 'Jan pushed his bowl towards Carrot. He didn\'t eat.'));
         s.add('canned', 1);
         continue;
       }
@@ -311,6 +316,63 @@ class Game {
   }
 
   void finishResult() => s.phase = s.ending != null ? 'ended' : 'evening';
+
+  // ------------------------------------------------------------ akşam yan olayı
+  /// Hikâyenin yanında, bazı akşamlar küçük bir rastgele olay (eski 120 olaylık havuzdan).
+  /// Ana olayın verisini (eventData) bozmamak için kendi verisi [sideData] ile çalışır.
+  void _rollSide() {
+    s.flags.remove('side');
+    s.flags.remove('sideData');
+    if (s.day < 2 || s.day >= lastDay) return;
+    final pending = (s.flags['forced'] as List).isNotEmpty;
+    if (!pending && !r.chance(sideChance[actOf(s.day)])) return;
+    final saved = s.eventData;
+    s.eventData = {};
+    final id = _pickRandom();
+    if (id != null) {
+      s.eventData = {..._forcedData};
+      events[id]!.prepare?.call(this);
+      s.flags['side'] = id;
+      s.flags['sideData'] = Map<String, dynamic>.from(s.eventData);
+      s.eventUses[id] = (s.eventUses[id] ?? 0) + 1;
+      s.eventLast[id] = s.day;
+    }
+    s.eventData = saved;
+    _forcedData = {};
+  }
+
+  Ev? get sideEvent => s.flags['side'] == null ? null : events[s.flags['side']];
+
+  R _withSide<R>(R Function() f) {
+    final saved = s.eventData;
+    s.eventData = Map<String, dynamic>.from(s.flags['sideData'] as Map? ?? const {});
+    try {
+      return f();
+    } finally {
+      s.eventData = saved;
+    }
+  }
+
+  T sideText() => _withSide(() => sideEvent!.text(this));
+  List<Opt> sideOptions() => _withSide(() => sideEvent!.options(this));
+
+  /// Yan olayın seçeneği: sonuç satırları döner, günün kaydına eklenir.
+  List<T> resolveSide(String key) {
+    final e = sideEvent;
+    if (e == null) return const [];
+    return _withSide(() {
+      final o = e.options(this).firstWhere((o) => o.key == key);
+      if (!o.ok(this)) return const <T>[];
+      _out.clear();
+      o.run(this);
+      final res = List.of(_out);
+      _out.clear();
+      _log(res);
+      s.flags.remove('side');
+      s.flags.remove('sideData');
+      return res;
+    });
+  }
 
   // ------------------------------------------------------------ akşam eylemleri
   static const moraleTable = <String, Map<String, int>>{
@@ -499,7 +561,7 @@ class Game {
     final c = s.here(id);
     if (c == null) return const T('Burada değil.', 'Not here.');
     if (c.id == 'emir') return const T('Emir dışarı çıkamaz.', 'Emir can\'t go out.');
-    if (c.id == 'can' && s.day < 15) return const T('Can 15. günden önce dışarı çıkamaz.', 'Can can\'t go out before day 15.');
+    if (c.id == 'can' && s.day < 8) return const T('Can 8. günden önce dışarı çıkamaz.', 'Jan can\'t go out before day 8.');
     if (c.level >= 2) return const T('Bu hâlde dışarı çıkamaz.', 'Too unwell to go out.');
     // Maskesiz de çıkılabilir; hastalanma riski yüksektir (bkz. [masked], _returnFrom).
     return null;
@@ -548,7 +610,8 @@ class Game {
     final c = s.chars[e['char']]!;
     final l = locationOf(e['loc'] as String);
     final nm = nameOf(c.id);
-    var loot = 50, inj = 20, inf = 10 + l.infected, miss = 5 + l.missing;
+    final act = actOf(s.day);
+    var loot = 50, inj = 20, inf = 10 + l.infected + tripRisk[act], miss = 5 + l.missing + tripRisk[act] ~/ 2;
     if (e['hazmat'] == true) inf -= 5;
     final noMask = e['nomask'] == true;
     if (noMask) inf += noMaskInfected;
@@ -627,7 +690,7 @@ class Game {
 
     // 2) akıl sağlığı
     _light(d);
-    sanityAll(-1);
+    sanityAll(-dailySanity[actOf(d)]);
     for (final c in s.present) {
       if (c.hunger >= 2) c.addSanity(-5);
       if (c.quarantineUntil >= d) c.addSanity(-10);
@@ -730,8 +793,13 @@ class Game {
     say(const T('Işık yoktu. Gece çok uzun sürdü.', 'No light. The night went on forever.'));
   }
 
+  /// Zorluk eğrisi (perdelere göre; story.dart actOf). İndeks 0 kullanılmaz.
+  static const dailySanity = [1, 1, 2, 3, 3];
+  static const sickScale = [1.0, 0.5, 1.0, 1.6, 1.8];
+  static const tripRisk = [0, 0, 2, 5, 7];
+
   double _sickP(Char c, int d) {
-    var p = 0.02;
+    var p = 0.02 * sickScale[actOf(d)];
     if (c.id == 'can') p *= 1.5;
     if (c.id == 'can' && s.flags['canFragile'] == true) p *= 2;
     if (c.hunger >= 3 || c.thirst >= 2) p *= 2;
@@ -821,7 +889,7 @@ class Game {
         }
       case 'can':
         c.noTalkUntil = s.day + 1;
-        say(const T('Can bütün gün yalnızca Havuç\'la konuştu.', 'Can spoke only to Carrot all day.'));
+        say(const T('Can bütün gün yalnızca Havuç\'la konuştu.', 'Jan spoke only to Carrot all day.'));
     }
   }
 
@@ -842,7 +910,7 @@ class Game {
         say(const T('Sabah Defne\'nin ranzası boştu. Günlüğün son sayfası yırtılmıştı.', 'In the morning Defne\'s bunk was empty. The last page of the diary was torn out.'));
       case 'can':
         s.flags['canFragile'] = true;
-        say(const T('Can yemekten de oyundan da vazgeçti. Yalnızca Havuç\'a sarılıyor.', 'Can has given up on food and games. He just holds Carrot.'));
+        say(const T('Can yemekten de oyundan da vazgeçti. Yalnızca Havuç\'a sarılıyor.', 'Jan has given up on food and games. He just holds Carrot.'));
     }
   }
 
@@ -891,7 +959,7 @@ class Game {
             for (final o in s.alive) { o.addSanity(-30); }
           }
         case 'havuc_back':
-          say(const T('Havuç, ranzanın arkasından çıktı. Can onu bir saat bırakmadı.', 'Carrot turned up behind the bunk. Can didn\'t let go of him for an hour.'));
+          say(const T('Havuç, ranzanın arkasından çıktı. Can onu bir saat bırakmadı.', 'Carrot turned up behind the bunk. Jan didn\'t let go of him for an hour.'));
           s.add('havuc', 1);
           sanity('can', 15);
         case 'chain':
@@ -911,7 +979,7 @@ class Game {
   /// Konvoy sonu: herkes hayattaysa Kurtarılış, kayıp varsa Geç Gelen Işık.
   String rescueEnding() => lost.isEmpty ? 'rescued' : 'rescued_losses';
 
-  /// 40. gün sonu, hayatta kalan sayısına göre.
+  /// Son gün (20) sonu, hayatta kalan sayısına göre.
   String _fortyEnding() {
     final alive = s.alive.toList();
     if (alive.isEmpty) return 'silence';
@@ -926,7 +994,7 @@ class Game {
     if (s.ending != null) return;
     final alive = s.alive.toList();
     final waiting = s.pending.any((p) => p['kind'] == 'missing_return');
-    // Tek kişi kalınca oyun bitmez; son, 40. günde hayatta kalan sayısına göre belirlenir.
+    // Tek kişi kalınca oyun bitmez; son, son günde hayatta kalan sayısına göre belirlenir.
     if (alive.isEmpty && !waiting) {
       s.ending = 'silence';
     } else if (s.present.where((c) => c.crisis).length >= 2) {

@@ -4,14 +4,14 @@ import 'engine.dart';
 const _diary = <T>[
   T('Kemal buna "tatil" demeye devam ediyor. Kimse gülmüyor. O gülüyor.', 'Dad keeps calling this "a holiday". Nobody laughs. He does.'),
   T('Bugün tavandaki lekeye bir isim verdik: Nuri. Nuri büyüyor.', 'We named the stain on the ceiling today: Nuri. Nuri is growing.'),
-  T('Can, Havuç\'a alfabeyi öğretiyor. Havuç "C"de takıldı.', 'Can is teaching Carrot the alphabet. Carrot is stuck on "C".'),
+  T('Can, Havuç\'a alfabeyi öğretiyor. Havuç "C"de takıldı.', 'Jan is teaching Carrot the alphabet. Carrot is stuck on "C".'),
   T('Annem her şeyi iki kez sayıyor. Sonra bir kez daha.', 'Mum counts everything twice. Then once more.'),
   T('Dışarısı sessiz. Bu sessizlik, gürültüden daha gürültülü.', 'It\'s quiet outside. The quiet is louder than noise.'),
   T('Rüyamda pizza gördüm. Uyandığımda konserve fasulye vardı. İkisi de soğuktu.', 'I dreamed of pizza. I woke up to canned beans. Both were cold.'),
   T('Babam ampulle konuşuyordu. "Sen de dayan," diyordu.', 'Dad was talking to the light bulb. "You hang in there too," he said.'),
   T('Kendime söz verdim: yarın daha az şikâyet edeceğim. Bu bir şikâyet değil.', 'I promised myself to complain less tomorrow. This isn\'t a complaint.'),
   T('Gri sis kapağın kenarından sızmaya çalışıyor. Babam bantla cevap verdi.', 'The grey fog keeps trying to creep around the hatch. Dad answered with tape.'),
-  T('Can sordu: "Kırk gün çok mu?" Kimse cevap vermedi. Sonra annem "Hayır," dedi.', 'Can asked, "Is forty days a lot?" Nobody answered. Then Mum said, "No."'),
+  T('Can sordu: "Yirmi gün çok mu?" Kimse cevap vermedi. Sonra annem "Hayır," dedi.', 'Jan asked, "Is twenty days a lot?" Nobody answered. Then Mum said, "No."'),
   T('Bugün kimse kavga etmedi. Not etmek istedim.', 'Nobody fought today. Wanted to write that down.'),
   T('Havalandırma borusu bazen şarkı söylüyor gibi. Babam katılıyor.', 'The vent pipe sometimes sounds like it\'s singing. Dad joins in.'),
 ];
@@ -57,7 +57,7 @@ T moraleFlavor(String item) => switch (item) {
       'chess_set' => const T('Satranç tahtası kurulunca sığınak bir an kütüphane gibi sessizleşti.', 'Once the chessboard was out, the bunker went library-quiet.'),
       'playing_cards' => const T('İskambil çıktı. Kemal hile yaptı. Herkes gördü. Kimse bir şey demedi.', 'Out came the cards. Kemal cheated. Everyone saw. Nobody said a thing.'),
       'magazine' => const T('Aynı dergi, aynı sayfalar. Yine de iyi geldi.', 'Same magazine, same pages. Still helped.'),
-      'storybook' => const T('Selin masalı okurken Can, kötü kurdun da aslında aç olduğuna karar verdi.', 'As Selin read, Can decided the big bad wolf was really just hungry.'),
+      'storybook' => const T('Selin masalı okurken Can, kötü kurdun da aslında aç olduğuna karar verdi.', 'As Selin read, Jan decided the big bad wolf was really just hungry.'),
       'survival_guide' => const T('Kemal bir bölümün altını çizdi: "Panik yapmayın." İki kez.', 'Kemal underlined one section: "Do not panic." Twice.'),
       'guitar' => const T('Defne üç akor biliyordu. Üçü de yetti.', 'Defne knew three chords. All three were enough.'),
       'photo_album' => const T('Albümde deniz vardı, bayram vardı, saçları daha az beyaz bir Kemal vardı.', 'The album had the sea, holidays, and a Kemal with less grey hair.'),
@@ -74,9 +74,9 @@ T goneLine(String id) => switch (id) {
     };
 
 const zulaLines = <T>[
-  T('Can ranzanın arkasındaki gevşek tuğlayı çekti: dedenin zulası! İki konserve.', 'Can pulled a loose brick behind the bunk: Grandpa\'s stash! Two cans.'),
+  T('Can ranzanın arkasındaki gevşek tuğlayı çekti: dedenin zulası! İki konserve.', 'Jan pulled a loose brick behind the bunk: Grandpa\'s stash! Two cans.'),
   T('Zulanın içinde katlanmış eski bir kasaba haritası vardı.', 'Folded inside the stash: an old town map.'),
-  T('Can tuğlanın arkasında bir işaret fişeği buldu. "Havai fişek mi?" Hayır.', 'Behind the brick Can found a signal flare. "Fireworks?" No.'),
+  T('Can tuğlanın arkasında bir işaret fişeği buldu. "Havai fişek mi?" Hayır.', 'Behind the brick Jan found a signal flare. "Fireworks?" No.'),
   T('Zuladan bir fişek kutusu çıktı. Dede her şeye hazırlıklıymış.', 'An ammo box came out of the stash. Grandpa was ready for anything.'),
   T('En dipte dedenin 1970\'ler günlüğü: frekanslar, buluşma noktaları, bir de "Kızım, bu sığınak boşuna değil" notu.', 'At the very bottom, Grandpa\'s 1970s diary: frequencies, meeting points, and a note: "My girl, this bunker is not for nothing."'),
 ];
@@ -88,13 +88,13 @@ class Ending {
 }
 
 const endings = <String, Ending>{
-  'rescued': Ending(T('Kurtarılış', 'Rescued'), T('Konvoyun farları kapağın aralığından içeri doldu. Kemal "Dedeme söyleyin, sığınağı işe yaradı," dedi. Can, Havuç\'u ilk araca bindirdi.', 'The convoy\'s headlights poured through the hatch. Kemal said, "Tell Grandpa his bunker worked." Can put Carrot on the first truck.'), good: true),
+  'rescued': Ending(T('Kurtarılış', 'Rescued'), T('Konvoyun farları kapağın aralığından içeri doldu. Kemal "Dedeme söyleyin, sığınağı işe yaradı," dedi. Can, Havuç\'u ilk araca bindirdi.', 'The convoy\'s headlights poured through the hatch. Kemal said, "Tell Grandpa his bunker worked." Jan put Carrot on the first truck.'), good: true),
   'rescued_losses': Ending(T('Geç Gelen Işık', 'Late Light'), T('Konvoyun farları kapağın aralığından içeri doldu. Araca binerken biri dönüp boş ranzaya son bir kez baktı. Kurtulmuşlardı. Hepsi değil.', 'The convoy\'s headlights poured through the hatch. Climbing aboard, someone turned for one last look at the empty bunk. They were saved. Not all of them.')),
-  'our_way': Ending(T('Kendi Yolumuz', 'Our Own Way'), T('Kırkıncı gün kapak açıldı. Sis inceydi. Aydın ailesi merdivenden tek tek çıktı; herkes biraz daha zayıf, biraz daha garip, ama hepsi aklı başında.', 'On day forty the hatch opened. The fog was thin. The Aydıns climbed out one by one: thinner, stranger, but all of them still themselves.'), good: true),
-  'all_scarred': Ending(T('Hepimiz, Bir Şekilde', 'All of Us, Somehow'), T('Kırkıncı gün kapak açıldı. Sayım tuttu: kimse eksik değildi. Ama biri hâlâ havalandırma borusuyla konuşuyordu ve kimse sözünü kesmeye cesaret edemedi.', 'On day forty the hatch opened. The headcount was right: nobody missing. But one of them was still chatting with the vent pipe, and nobody dared interrupt.'), good: true),
-  'our_way_losses': Ending(T('Boş Sandalye', 'The Empty Chair'), T('Kırk gün doldu. Kapak açıldı. Merdivende herkes alışkanlıkla birini bekledi. O gelmedi. Ötekiler gün ışığına birbirine tutunarak çıktı.', 'Forty days passed. The hatch opened. On the ladder, out of habit, everyone waited for one more. They didn\'t come. The rest stepped into the daylight holding on to each other.')),
-  'few': Ending(T('Kırk Gün', 'Forty Days'), T('Kırk gün doldu. Kapak açıldı. Sığınaktan çıkanlar, girenlerden çok azdı. Kimse güneşe bakmadı; birbirlerine baktılar.', 'Forty days passed. The hatch opened. Far fewer came out than went in. Nobody looked at the sun; they looked at each other.')),
-  'last_one': Ending(T('Tek Kalan', 'The Last One'), T('Kırkıncı gün kapak açıldı. Merdivenden tek bir kişi çıktı. Havalandırma borusu arkasından şarkı söyledi; bu sefer katılan olmadı.', 'On day forty the hatch opened. One person climbed out. Behind them the vent pipe sang; this time nobody joined in.')),
+  'our_way': Ending(T('Kendi Yolumuz', 'Our Own Way'), T('Yirminci gün kapak açıldı. Sis inceydi. Aydın ailesi merdivenden tek tek çıktı; herkes biraz daha zayıf, biraz daha garip, ama hepsi aklı başında.', 'On day twenty the hatch opened. The fog was thin. The Aydıns climbed out one by one: thinner, stranger, but all of them still themselves.'), good: true),
+  'all_scarred': Ending(T('Hepimiz, Bir Şekilde', 'All of Us, Somehow'), T('Yirminci gün kapak açıldı. Sayım tuttu: kimse eksik değildi. Ama biri hâlâ havalandırma borusuyla konuşuyordu ve kimse sözünü kesmeye cesaret edemedi.', 'On day twenty the hatch opened. The headcount was right: nobody missing. But one of them was still chatting with the vent pipe, and nobody dared interrupt.'), good: true),
+  'our_way_losses': Ending(T('Boş Sandalye', 'The Empty Chair'), T('Yirmi gün doldu. Kapak açıldı. Merdivende herkes alışkanlıkla birini bekledi. O gelmedi. Ötekiler gün ışığına birbirine tutunarak çıktı.', 'Twenty days passed. The hatch opened. On the ladder, out of habit, everyone waited for one more. They didn\'t come. The rest stepped into the daylight holding on to each other.')),
+  'few': Ending(T('Yirmi Gün', 'Twenty Days'), T('Yirmi gün doldu. Kapak açıldı. Sığınaktan çıkanlar, girenlerden çok azdı. Kimse güneşe bakmadı; birbirlerine baktılar.', 'Twenty days passed. The hatch opened. Far fewer came out than went in. Nobody looked at the sun; they looked at each other.')),
+  'last_one': Ending(T('Tek Kalan', 'The Last One'), T('Yirminci gün kapak açıldı. Merdivenden tek bir kişi çıktı. Havalandırma borusu arkasından şarkı söyledi; bu sefer katılan olmadı.', 'On day twenty the hatch opened. One person climbed out. Behind them the vent pipe sang; this time nobody joined in.')),
   'separation': Ending(T('Ayrılık', 'Separation'), T('Defne bir sabah yoktu. Günlüğün son sayfası yırtılmıştı. Belki bir gün, başka bir sığınakta, o sayfayı okuruz.', 'One morning Defne was gone. The last page of her diary was torn out. Maybe one day, in another bunker, we\'ll read that page.')),
   'silence': Ending(T('Sessizlik', 'Silence'), T('Aylar sonra kapağı açan biri boş bir sığınak buldu: bir ranza, bir satranç tahtası, bir günlük ve tek gözlü bir tavşan.', 'Months later someone opened the hatch and found an empty bunker: a bunk, a chessboard, a diary, and a one-eyed rabbit.')),
   'crisis': Ending(T('Kriz', 'Breakdown'), T('Bir konserve yüzünden başladı, kimin sırasının olduğu yüzünden devam etti. Sabaha karşı herkes başka bir köşedeydi ve kimse kimseyle konuşmuyordu. Sığınak hâlâ ayaktaydı. Aile değil.', 'It started over a can and carried on over whose turn it was. By dawn everyone sat in a different corner, speaking to no one. The bunker still stood. The family didn\'t.')),
@@ -104,8 +104,8 @@ const endings = <String, Ending>{
 T lastOneLine(String id) => switch (id) {
       'kemal' => const T('Kemal alet çantasını da yanına aldı. Dışarıda tamir edilecek çok şey vardı.', 'Kemal took the toolbox with him. There was a lot to fix out there.'),
       'selin' => const T('Selin hırkasını düzeltti ve hastanenin yolunu tuttu. Birilerinin ona ihtiyacı vardı.', 'Selin straightened her cardigan and set off for the hospital. Someone out there needed her.'),
-      'defne' => const T('Defne günlüğün yeni bir sayfasını açtı ve yazdı: "Gün kırk bir."', 'Defne opened a fresh page of the diary and wrote: "Day forty-one."'),
-      'can' => const T('Can, Havuç\'u sıkıca tuttu. Bahçe kapısında bir komşu ona elini uzattı.', 'Can held Carrot tight. At the garden gate a neighbour reached out a hand to him.'),
+      'defne' => const T('Defne günlüğün yeni bir sayfasını açtı ve yazdı: "Gün yirmi bir."', 'Defne opened a fresh page of the diary and wrote: "Day twenty-one."'),
+      'can' => const T('Can, Havuç\'u sıkıca tuttu. Bahçe kapısında bir komşu ona elini uzattı.', 'Jan held Carrot tight. At the garden gate a neighbour reached out a hand to him.'),
       'emir' => const T('Emir belediye binasına doğru yürüdü. Babası hâlâ orada bekliyordu.', 'Emir walked towards the town hall. His father was still waiting there.'),
       _ => const T('', ''),
     };

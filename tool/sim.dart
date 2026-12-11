@@ -9,6 +9,9 @@ import '../lib/game/offers.dart';
 final stat = <String, int>{};
 void main(List<String> args) {
   final n = args.isEmpty ? 2000 : int.parse(args.first);
+  // 'smart': hikâyede yardımsever/akılcı seçenekleri (A) tercih eden bot, düşünerek oynayan oyuncuya yaklaşım.
+  final smart = args.length > 1 && args[1] == 'smart';
+  var reached = 0, fullRescue = 0, anyRescue = 0;
   final endCount = <String, int>{};
   final evCount = <String, int>{};
   var days = 0, rescueInfo = 0;
@@ -17,6 +20,7 @@ void main(List<String> args) {
     final bot = Rng(i + 99);
     g.startScavenge();
     botScavenge(g);
+    g.choosePack(bot.chance(0.5) ? 'A' : 'B');
     var guard = 0;
     while (g.s.phase != 'ended' && guard++ < 60) {
       // kayıt/yükleme her gün denenir
@@ -26,7 +30,9 @@ void main(List<String> args) {
       g.applyRation(r.food, r.water);
       final ok = g.options.where((o) => o.ok(g)).toList();
       if (ok.isEmpty) throw 'no option ${g.s.eventId} day ${g.day}';
-      g.choose(bot.pick(ok).key);
+      final storyDay = g.s.eventId!.startsWith('S');
+      final a = ok.where((o) => o.key == 'A').firstOrNull;
+      g.choose(smart && storyDay && a != null && (g.s.eventId != 'S18' && g.s.eventId != 'S19') ? a.key : bot.pick(ok).key);
       g.finishResult();
       if (g.s.phase == 'ended') break;
       botEvening(g, bot);
@@ -45,10 +51,15 @@ void main(List<String> args) {
     }
     if (g.s.phase != 'ended') throw 'stuck';
     endCount[g.s.ending!] = (endCount[g.s.ending!] ?? 0) + 1;
+    if (g.day >= Game.lastDay) reached++;
+    if (g.s.ending == 'rescued') fullRescue++;
+    if (g.s.ending == 'rescued' || g.s.ending == 'rescued_losses') anyRescue++;
     days += g.day;
     rescueInfo += g.s.flags['rescue'] as int;
   }
-  print('oyun: $n  ortalama gün: ${(days / n).toStringAsFixed(1)}  ort. kurtarma bilgisi: ${(rescueInfo / n).toStringAsFixed(2)}');
+  print('oyun: $n${smart ? ' (akıllı bot)' : ''}  ortalama gün: ${(days / n).toStringAsFixed(1)}  ort. kurtarma bilgisi: ${(rescueInfo / n).toStringAsFixed(2)}');
+  String pc(int k) => '${(100 * k / n).toStringAsFixed(1)}%';
+  print('  20. güne ulaşan: ${pc(reached)}  ·  kurtarılan (herhangi): ${pc(anyRescue)}  ·  ailece kurtarılan: ${pc(fullRescue)}');
   final keys = endCount.keys.toList()..sort((a, b) => endCount[b]!.compareTo(endCount[a]!));
   for (final k in keys) {
     print('  ${endings[k]!.title.tr.padRight(16)} ${(100 * endCount[k]! / n).toStringAsFixed(1)}%');
@@ -61,6 +72,10 @@ void main(List<String> args) {
 
 void botEvening(Game g, Rng bot) {
   final s = g.s;
+  if (g.sideEvent != null) {
+    final ok = g.sideOptions().where((o) => o.ok(g)).toList();
+    if (ok.isNotEmpty) g.resolveSide(bot.pick(ok).key);
+  }
   if (g.offer != null) g.resolveOffer(g.canAffordOffer ? 'accept' : 'decline');
   for (final c in s.present.toList()) {
     if (c.level >= 2) {
