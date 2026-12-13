@@ -1,10 +1,11 @@
 // Gizli sahneler: yalnızca belirli seçim kombinasyonlarıyla, akşam olayı olarak açılır.
 // Video yok, yazılı. Ana ekrandaki "Gizli sahneler" sayacı bunları sayar (progress.dart).
 //
-// H01 Mina'nın resmi      : Gün 5 A (Mina'ya yardım)                 → Gün 12 akşamı
-// H02 Dedenin teneke kutusu: Gün 11 B (günlüğü oku) + Gün 14 A (duvar) → Gün 16 akşamı
-// H03 Gece Kuşu kapıda     : Gün 6 A (bütün gece dinle) + Gün 16 A    → Gün 18 akşamı
-// H04 Emir'in kâğıt uçağı  : Gün 3 A (Emir içeride) + Gün 13 A (gitti) → Gün 17 akşamı
+// Her biri A ve B'yi karıştıran bir yol ister; hep A seçen oyuncu hiçbirini bulamaz.
+// H01 Mina'nın resmi       : Gün 1 B (ışığı verme) + Gün 5 A (yine de yardım et)          → Gün 12 akşamı
+// H02 Dedenin teneke kutusu: Gün 11 B (günlüğü oku) + Gün 14 A (duvarı aç)                → Gün 16 akşamı
+// H03 Gece Kuşu kapıda     : Gün 6 A (bütün gece dinle) + Gün 16 B (cevap verme)          → Gün 18 akşamı
+// H04 Emir'in kâğıt uçağı  : Gün 3 A (Emir içeride) + Gün 10 B (bekle) + Gün 13 A (uğurla) → Gün 17 akşamı
 import 'engine.dart';
 import 'story.dart';
 
@@ -46,8 +47,8 @@ final secretEvents = <Ev>[
       when: (g) => g.s.flags['wallOpened'] == true, forcedOnly: true, maxUses: 1, image: 'grandpa'),
 
   Ev('H03', const T('Gece Kuşu Kapıda', 'Night Owl, In Person'),
-      (g) => const T('Üç hafif vuruş ve tanıdık bir ses, bu kez cızırtısız: "Burası Gece Kuşu. Bizzat." Sırtına radyo bağlamış yaşlı bir kadın, elinde bir termos.',
-          'Three light knocks and a familiar voice, this time without the static: "This is Night Owl. In person." An old woman with a radio strapped to her back, holding a thermos.'),
+      (g) => const T('Üç hafif vuruş ve tanıdık bir ses, bu kez cızırtısız: "Geçen gece onlara cevap vermediniz. Akıllıca. Burası Gece Kuşu. Bizzat." Sırtına radyo bağlamış yaşlı bir kadın, elinde bir termos.',
+          'Three light knocks and a familiar voice, this time without the static: "You didn\'t answer them the other night. Smart. This is Night Owl. In person." An old woman with a radio strapped to her back, holding a thermos.'),
       (g) => [
             Opt('A', const T('Çaya davet et', 'Invite her down for tea'), (g) {
               if (g.s.n('water') > 0) g.lose('water', 1);

@@ -91,6 +91,7 @@ final storyEvents = <Ev>[
               }
             }),
             Opt('B', const T('Verme', 'Keep it'), (g) {
+              g.s.flags['keptLight'] = true;
               if (g.r.chance(0.7)) {
                 g.say(const T('Adam bir süre bekledi. Sonra sisin içine yürüdü.', 'He waited a while. Then he walked into the fog.'));
               } else {
@@ -192,7 +193,7 @@ final storyEvents = <Ev>[
           Opt('A', const T('Elimizdekini ver', 'Give what we have'), (g) {
             g.sanity('selin', 10);
             g.s.flags['minaHelped'] = true;
-            g.chain('H01', 7); // gizli sahne: Mina'nın resmi (Gün 12)
+            if (g.s.flags['keptLight'] == true) g.chain('H01', 7); // gizli sahne: Mina'nın resmi (Gün 12)
             if (_useMedicine(g)) {
               g.say(const T('Selin dozu anlattı, adam iki kez tekrar etti. "Borcumu ödeyeceğim." Giderken kapağa bir harita çizdi: kuzey yolu.', 'Selin explained the dose; he repeated it twice. "I\'ll repay you." On his way out he scratched a map on the hatch: the north road.'));
               rescueUp(g);
@@ -316,6 +317,7 @@ final storyEvents = <Ev>[
               g.say(const T('Emir cevabı üç kez yeniden yazdı. Kemal notu kapağın önüne taşla sabitledi.', 'The reply was rewritten three times. Kemal weighted it down with a stone by the hatch.'));
             }),
             Opt('B', const T('Şimdilik bekleyelim', 'Let\'s wait for now'), (g) {
+              g.s.flags['waitedNote'] = true;
               g.s.chars['emir']?.addSanity(-15);
               g.sanityAll(-3);
               g.say(const T('"Ya kötü adamlar okursa?" Kemal\'in sorusunun cevabı yoktu.', '"What if the wrong people read it?" Kemal\'s question had no answer.'));
@@ -350,6 +352,7 @@ final storyEvents = <Ev>[
               _exposure(g, c, 0.3);
             }),
             Opt('B', const T('Günlüğü okumaya devam et', 'Keep reading the diary'), (g) {
+              g.s.flags['diaryRead'] = true;
               g.sanityAll(6);
               g.say(const T('Selin günlüğü yüksek sesle okudu. Dede 1974\'te de bu sığınakta üç gece geçirmiş. "Korkmadım," yazmış. Altını iki kez çizmiş.', 'Selin read the diary aloud. In 1974 Grandpa spent three nights in this bunker. "I wasn\'t scared," he wrote. Underlined twice.'));
             }),
@@ -393,7 +396,7 @@ final storyEvents = <Ev>[
               if (_in(g, 'emir')) {
                 g.s.chars['emir']?.gone = true;
                 g.s.flags['emirLeft'] = true;
-                g.chain('H04', 4); // gizli sahne: Emir'in kâğıt uçağı (Gün 17)
+                if (g.s.flags['waitedNote'] == true) g.chain('H04', 4); // gizli sahne: Emir'in kâğıt uçağı (Gün 17)
                 g.sanity('can', -5);
               }
               g.sanityAll(8);
@@ -422,7 +425,7 @@ final storyEvents = <Ev>[
       (g) => [
             Opt('A', const T('Duvarı aç', 'Open the wall'), (g) {
               g.s.flags['wallOpened'] = true;
-              if (g.s.n('grandpa_diary') > 0) g.chain('H02', 2); // gizli sahne: dedenin teneke kutusu (Gün 16)
+              if (g.s.flags['diaryRead'] == true) g.chain('H02', 2); // gizli sahne: dedenin teneke kutusu (Gün 16)
               final tools = g.able('kemal') != null && g.working('toolbox');
               if (!tools && g.r.chance(0.3)) {
                 final c = _runner(g);
@@ -473,7 +476,6 @@ final storyEvents = <Ev>[
       (g) => const T('"Polis! Silahlarınızı teslim edin." Kapağın üstünde iki ses. Üniforma var mı, görünmüyor.', '"Police! Hand over your weapons." Two voices above. Whether there are uniforms, nobody can see.'),
       (g) => [
             Opt('A', const T('Kimlik sor', 'Ask for ID'), (g) {
-              if (g.s.flags['owlListened'] == true) g.chain('H03', 2); // gizli sahne: Gece Kuşu kapıda (Gün 18)
               if (g.s.has('walkie') || g.s.has('radio')) {
                 rescueUp(g);
                 g.say(const T('Kemal frekansta Gece Kuşu\'na sordu. Cevap anında geldi: "Polis o sokakta değil. Ama konvoy hâlâ yirminci günde." Ayak sesleri uzaklaştı.', 'Kemal asked Night Owl on the air. The answer came at once: "No police on that street. But the convoy\'s still on day twenty." The footsteps left.'));
@@ -485,6 +487,7 @@ final storyEvents = <Ev>[
               }
             }),
             Opt('B', const T('Cevap verme', 'Don\'t answer'), (g) {
+              if (g.s.flags['owlListened'] == true) g.chain('H03', 2); // gizli sahne: Gece Kuşu kapıda (Gün 18)
               if (g.r.chance(0.5)) {
                 g.pend(g.day + 1, 'break_in');
                 g.say(const T('"Peki," dedi biri. Fazla sakin.', '"Fine," one said. Too calmly.'));
