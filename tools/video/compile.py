@@ -25,7 +25,7 @@ def prompt(d, s):
         p += " " + TOK[c] + "."
     if chars:
         who = ", ".join(dict.fromkeys(NAMES[c] for c in chars))
-        p += f" Only these people appear: {who}; nobody else."
+        p += f" Only these people appear: {who}; nobody else. Camera: medium or close shot, the characters are large in the frame and fill most of it, expressive faces clearly visible."
         if 'D' not in chars and any(c in chars for c in 'KSJ'): p += " The teenage daughter is NOT in this scene."
     elif 'silhouette' not in s['scene'] and 'hand' not in s['scene'] and 'arm' not in s['scene']:
         p += " " + NOFAM
@@ -35,7 +35,7 @@ def prompt(d, s):
     return p
 def refs_for(s):
     r = [REF[c] for c in s['refs'] if c in REF][:4]
-    if s.get('inside', True) and len(r) < 4: r.append(REF['BUNK'])
+    if s.get('inside', True) and not r: r.append(REF['BUNK'])
     return r
 def image_requests(day):
     d = D[day]; reqs = []
