@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'engine.dart';
 import 'progress.dart';
+import 'scavenge.dart';
 
 /// Tek kayıt yuvası, her eylemden sonra otomatik kayıt (telefonda, internetsiz).
 class GameStore extends ChangeNotifier {
@@ -32,6 +33,21 @@ class GameStore extends ChangeNotifier {
     } else {
       await p.setString(_key, jsonEncode(g.s.toJson()));
     }
+  }
+
+  /// Tanıtım sitesinden gelen Gün 0 seçimi (`?carry=kitchen.0,garage.3`). Varsa ana ekranda düğme çıkar.
+  List<(String, int)>? pendingCarry;
+
+  /// Sitede seçilen eşyalarla yeni oyun: Gün 0 eşya toplama atlanır, iki yığın seçimiyle devam eder.
+  void startFromCarry() {
+    final picks = pendingCarry;
+    if (picks == null) return;
+    final g = Game.newGame(DateTime.now().microsecondsSinceEpoch % 2000000000);
+    g.loadCarry(picks);
+    game = g;
+    pendingCarry = null;
+    notifyListeners();
+    _save();
   }
 
   bool get inProgress => game != null && game!.s.phase != 'ended';

@@ -99,6 +99,27 @@ extension Scavenge on Game {
     (scav['rooms'] as Map)[room] = [...roomItems(room), {'id': e['id'], 'qty': e['qty']}];
   }
 
+  /// Tanıtım sitesinde seçilen eşyalar (oda, havuzdaki sıra). Odalar tam havuzla doldurulur,
+  /// seçilenler alınır ve kapak kapanır. Geçersiz ya da tekrar eden seçim yok sayılır; en fazla [carryCap].
+  void loadCarry(List<(String, int)> picks) {
+    s.inv = {};
+    s.flags['scav'] = {
+      'rooms': {for (final room in rooms) room.id: [for (final (id, q, _) in room.pool) {'id': id, 'qty': q}]},
+      'taken': <dynamic>[],
+    };
+    final seen = <String>{};
+    final valid = picks
+        .where((p) => rooms.any((r) => r.id == p.$1) && p.$2 >= 0 && p.$2 < roomOf(p.$1).pool.length && seen.add('${p.$1}.${p.$2}'))
+        .take(carryCap)
+        .toList()
+      // Aynı odada sıra kaymasın: büyük sıradan küçüğe al.
+      ..sort((a, b) => a.$1 == b.$1 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1));
+    for (final (room, i) in valid) {
+      takeItem(room, i);
+    }
+    finishScavenge();
+  }
+
   /// Kapak kapanır: dededen kalanlar + kişisel eşyalar eklenir, Gün 1 başlar.
   void finishScavenge() {
     if (s.has('flashlight')) s.add('batteries', 3); // fenerin içinde bir pil (3 gece)

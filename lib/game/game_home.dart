@@ -52,6 +52,24 @@ class GameHome extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(SeriesInfo.logline.v, style: TextStyles.body),
               const SizedBox(height: 20),
+              if (gameStore.pendingCarry != null) ...[
+                PrimaryButton(lang.pick('Siteden gelen eşyalarla başla', 'Start with the items you carried'), icon: Icons.backpack_outlined, onPressed: () async {
+                  final ok = !going ||
+                      await confirmDialog(
+                        context,
+                        icon: Icons.backpack_outlined,
+                        title: lang.pick('Yeni oyun başlasın mı?', 'Start a new game?'),
+                        body: lang.pick('Sitede seçtiğin eşyalarla yeni oyun başlar. Gün ${g!.s.day} kaydın silinir.', 'A new game starts with the items you picked on the website. Your day ${g!.s.day} save will be deleted.'),
+                        yes: lang.pick('Başla', 'Start'),
+                        no: lang.pick('Vazgeç', 'Cancel'),
+                      );
+                  if (ok && context.mounted) {
+                    gameStore.startFromCarry();
+                    GameScreen.open(context);
+                  }
+                }),
+                const SizedBox(height: 10),
+              ],
               if (going) ...[
                 PrimaryButton(lang.pick('Devam et · Gün ${g!.s.day}${g.hard ? ' · Zor' : ''}', 'Continue · Day ${g.s.day}${g.hard ? ' · Hard' : ''}'), icon: Icons.play_arrow_rounded, onPressed: () => GameScreen.open(context)),
                 const SizedBox(height: 10),
