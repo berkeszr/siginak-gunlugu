@@ -119,6 +119,7 @@ Ev event(Game g) => g.event;
 /// Olay görselleri (assets/game/, Higgsfield seedream_5_0_flash, 04_Oyun_Olaylari).
 /// Benzer olaylar ortak görsel kullanır; eşlemesi olmayan olay sığınak görseline düşer.
 const _imageOf = <String, String>{
+  'H01': 'stranger_girl', 'H02': 'grandpa', 'H03': 'radio', 'H04': 'wall_art',
   'E01': 'e01', 'E05': 'e05', 'E13': 'e13', 'E72': 'e13',
   'E14': 'e14', 'E39': 'e14', 'E78': 'e14', 'E95': 'e14', 'E96': 'e14', 'E113': 'e14',
   'E02': 'knock', 'E25': 'knock', 'E32': 'knock', 'E84': 'knock', 'E114': 'knock',
@@ -176,7 +177,7 @@ class _TopBar extends StatelessWidget {
         ],
         const Spacer(),
         if (s.phase == 'scavenge') ...[
-          _CarryCounter(g.carriedCount),
+          _CarryCounter(g.carriedCount, g.carryCap),
           const SizedBox(width: 8),
         ],
         if (s.day > 0 && MediaQuery.sizeOf(context).width < 900)
@@ -193,13 +194,13 @@ class _TopBar extends StatelessWidget {
 
 /// Sağ üstte, eşya toplarken: 🎒 3 / 12. Her alışta kısa bir büyüme animasyonu.
 class _CarryCounter extends StatelessWidget {
-  final int n;
-  const _CarryCounter(this.n);
+  final int n, limit;
+  const _CarryCounter(this.n, this.limit);
   @override
   Widget build(BuildContext context) {
-    final full = n >= carryLimit;
+    final full = n >= limit;
     return Semantics(
-      label: lang.pick('Taşınan eşya $n / $carryLimit', 'Carried $n / $carryLimit'),
+      label: lang.pick('Taşınan eşya $n / $limit', 'Carried $n / $limit'),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
@@ -218,7 +219,7 @@ class _CarryCounter extends StatelessWidget {
             builder: (_, v, child) => Transform.scale(scale: v, child: child),
             child: Text('$n', style: TextStyles.heading.copyWith(fontSize: 17, color: full ? Palette.concreteDark : Palette.paper)),
           ),
-          Text(' / $carryLimit', style: TextStyles.bodyDim.copyWith(color: full ? Palette.concreteDark : Palette.paperDim)),
+          Text(' / $limit', style: TextStyles.bodyDim.copyWith(color: full ? Palette.concreteDark : Palette.paperDim)),
         ]),
       ),
     );
@@ -244,7 +245,7 @@ class _Intro extends StatelessWidget {
         T('Selin çocukları sığınağa indirdi. Kemal kapağın başında durdu: birkaç dakikası vardı. Ne taşırsa, yirmi gün o kadar.', 'Selin took the kids down into the bunker. Kemal stood at the hatch: he had a few minutes. Whatever he carried was all they\'d have for twenty days.'),
       ]),
       const SizedBox(height: 18),
-      Text(lang.pick('Evde 5 oda var. Hepsinden toplam $carryLimit eşya taşıyabilirsin. Neyi seçersen, sığınakta sadece o olacak.', 'The house has 5 rooms. You can carry $carryLimit things in total from all of them. Whatever you choose is all you\'ll have in the bunker.'), style: TextStyles.bodyDim),
+      Text(lang.pick('Evde 5 oda var. Hepsinden toplam ${g.carryCap} eşya taşıyabilirsin. Neyi seçersen, sığınakta sadece o olacak.', 'The house has 5 rooms. You can carry ${g.carryCap} things in total from all of them. Whatever you choose is all you\'ll have in the bunker.'), style: TextStyles.bodyDim),
       const SizedBox(height: 12),
       PrimaryButton(lang.pick('Eve koş', 'Run into the house'), icon: Icons.directions_run, onPressed: () => gameStore.act((g) => g.startScavenge())),
     ]);
@@ -273,9 +274,9 @@ class _ScavengeState extends State<_Scavenge> {
       const TipBanner('scavenge', Tips.scavenge),
       Text(lang.up(lang.pick('Son dakikalar', 'The last minutes')), style: TextStyles.title),
       const SizedBox(height: 10),
-      _CarryBar(n),
+      _CarryBar(n, g.carryCap),
       const SizedBox(height: 8),
-      Text(carryLine(n).v, style: TextStyles.body.copyWith(color: Palette.ochre, fontStyle: FontStyle.italic)),
+      Text(carryLine(n, g.carryCap).v, style: TextStyles.body.copyWith(color: Palette.ochre, fontStyle: FontStyle.italic)),
       const SizedBox(height: 16),
       if (room == null) ...[
         for (final r in rooms) _roomCard(g, r),
@@ -287,7 +288,7 @@ class _ScavengeState extends State<_Scavenge> {
           const SizedBox(height: 14),
         ],
         PrimaryButton(
-          n >= carryLimit ? lang.pick('Sığınağa in', 'Go down to the bunker') : lang.pick('Sığınağa in ($n/$carryLimit)', 'Go down ($n/$carryLimit)'),
+          n >= g.carryCap ? lang.pick('Sığınağa in', 'Go down to the bunker') : lang.pick('Sığınağa in ($n/${g.carryCap})', 'Go down ($n/${g.carryCap})'),
           icon: Icons.south,
           onPressed: () => _goDown(context, g),
         ),
@@ -370,13 +371,13 @@ class _ScavengeState extends State<_Scavenge> {
 
   Future<void> _goDown(BuildContext context, Game g) async {
     final n = g.carriedCount;
-    if (n < carryLimit) {
+    if (n < g.carryCap) {
       final ok = await confirmDialog(
         context,
         title: lang.pick('Sığınağa inilsin mi?', 'Go down now?'),
         body: n == 0
             ? lang.pick('Hiçbir şey almadın. Sığınakta yalnızca dededen kalanlar olacak.', 'You haven\'t taken anything. The bunker will only have Grandpa\'s things.')
-            : lang.pick('Daha ${carryLimit - n} eşya alabilirsin. Kapak kapanınca geri dönülmez.', 'You can still take ${carryLimit - n} more. Once the hatch closes there\'s no going back.'),
+            : lang.pick('Daha ${g.carryCap - n} eşya alabilirsin. Kapak kapanınca geri dönülmez.', 'You can still take ${g.carryCap - n} more. Once the hatch closes there\'s no going back.'),
         yes: lang.pick('İn', 'Go down'),
         no: lang.pick('Devam et', 'Keep looking'),
       );
@@ -402,14 +403,14 @@ class _ScavengeState extends State<_Scavenge> {
 
 /// Taşınan eşya: 10 parçalı çubuk, dolan parçalar.
 class _CarryBar extends StatelessWidget {
-  final int n;
-  const _CarryBar(this.n);
+  final int n, limit;
+  const _CarryBar(this.n, this.limit);
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: lang.pick('Taşınan eşya $n / $carryLimit', 'Carried $n / $carryLimit'),
+      label: lang.pick('Taşınan eşya $n / $limit', 'Carried $n / $limit'),
       child: Row(children: [
-        for (var i = 0; i < carryLimit; i++)
+        for (var i = 0; i < limit; i++)
           Expanded(
             child: AnimatedContainer(
               duration: Motion.of(context, Motion.medium),

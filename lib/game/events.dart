@@ -4,6 +4,7 @@ import 'events_wave1.dart';
 import 'events_wave2.dart';
 import 'events_wave3.dart';
 import 'events_wave4.dart';
+import 'secrets.dart';
 import 'story.dart';
 
 
@@ -12,7 +13,7 @@ T _n(String id) => nameOf(id);
 bool _p(Game g, String id) => g.s.here(id) != null;
 
 final events = <String, Ev>{
-  for (final e in [..._all, ...wave1, ...wave2, ...wave3, ...wave4, ...storyEvents]) e.id: e,
+  for (final e in [..._all, ...wave1, ...wave2, ...wave3, ...wave4, ...storyEvents, ...secretEvents]) e.id: e,
 };
 
 final _all = <Ev>[

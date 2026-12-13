@@ -45,19 +45,23 @@ class Game {
   static const lastDay = 20;
 
   Rng get r => s.rng;
+
+  /// Zor mod (ilk oyun bitince açılır): Gün 0'da 8 eşya, günlük akıl sağlığı kaybı +2,
+  /// hastalık riski ×1.3, konvoy için 1 kurtarma bilgisi daha.
+  bool get hard => s.flags['hard'] == true;
   int get day => s.day;
   final List<T> _out = [];
   void say(T t) => _out.add(t);
 
   // ------------------------------------------------------------ kurulum
-  static Game newGame(int seed) {
+  static Game newGame(int seed, {bool hard = false}) {
     final s = GameState(seed);
     // Bölüm 6.1 başlangıç + 11c (6 mum, 2 pil = 6 gece, 4 filtre = 12 keşif)
     s.inv = {
       'canned': 12, 'water': 12, 'flashlight': 1, 'batteries': 6, 'gas_mask': 1, 'mask_filter': 12, 'toolbox': 1,
       'chess_set': 1, 'havuc': 1, 'diary': 1, 'bucket': 1, 'candles': 6, 'survival_guide': 1, 'blanket': 1,
     };
-    s.flags = {'rescue': 0, 'zula': 0, 'nextTrader': 5, 'forced': [], 'dayLog': [], 'usedToday': []};
+    s.flags = {'rescue': 0, 'zula': 0, 'nextTrader': 5, 'forced': [], 'dayLog': [], 'usedToday': [], if (hard) 'hard': true};
     for (final c in s.chars.values) {
       c.moraleLast['any'] = 0;
     }
@@ -690,7 +694,7 @@ class Game {
 
     // 2) akıl sağlığı
     _light(d);
-    sanityAll(-dailySanity[actOf(d)]);
+    sanityAll(-dailySanity[actOf(d)] - (hard ? 2 : 0));
     for (final c in s.present) {
       if (c.hunger >= 2) c.addSanity(-5);
       if (c.quarantineUntil >= d) c.addSanity(-10);
@@ -807,6 +811,7 @@ class Game {
 
   double _sickP(Char c, int d) {
     var p = 0.02 * sickScale[actOf(d)];
+    if (hard) p *= 1.3;
     if (c.id == 'can') p *= 1.5;
     if (c.id == 'can' && s.flags['canFragile'] == true) p *= 2;
     if (c.hunger >= 3 || c.thirst >= 2) p *= 2;

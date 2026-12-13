@@ -13,6 +13,8 @@ class Room {
 
 /// Gün 0'da bütün odalardan toplam taşınabilecek eşya sayısı.
 const carryLimit = 10;
+/// Zor modda Gün 0 sınırı.
+const carryLimitHard = 8;
 
 const rooms = <Room>[
   Room('kitchen', T('Mutfak', 'Kitchen'), T('Kemal dolapları tek tek açtı. Konserveler kendilerini seçtirmeyi bekliyordu.', 'Kemal flung the cupboards open. The cans were waiting to be chosen.'), [
@@ -37,13 +39,13 @@ const rooms = <Room>[
 Room roomOf(String id) => rooms.firstWhere((r) => r.id == id);
 
 /// Taşınan eşya sayısına göre anlatıcı cümlesi.
-T carryLine(int n) => n == 0
+T carryLine(int n, [int limit = carryLimit]) => n == 0
     ? const T('Sirenler uzakta. Henüz.', 'The sirens are far off. For now.')
     : n < 4
         ? const T('Sokakta öksürük sesleri. Gri sis bahçe duvarına dayandı.', 'Coughing in the street. The grey fog has reached the garden wall.')
         : n < 7
             ? const T('Selin kapağın başından bağırıyor: "Kemal, acele et!"', 'Selin is shouting from the hatch: "Kemal, hurry!"')
-            : n < carryLimit
+            : n < limit
                 ? const T('Sis bahçeye girdi. Bir şey daha, belki iki.', 'The fog is in the garden. One more thing, maybe two.')
                 : const T('Kollar dolu. Kapağa!', 'Arms full. To the hatch!');
 
@@ -54,7 +56,9 @@ extension Scavenge on Game {
   List<Map<String, dynamic>> get carried =>
       List<Map<String, dynamic>>.from(((scav['taken'] ??= <dynamic>[]) as List).map((e) => Map<String, dynamic>.from(e as Map)));
   int get carriedCount => carried.length;
-  bool get armsFull => carriedCount >= carryLimit;
+  /// Bu oyunun Gün 0 sınırı (zor modda daha az).
+  int get carryCap => s.flags['hard'] == true ? carryLimitHard : carryLimit;
+  bool get armsFull => carriedCount >= carryCap;
 
   /// Gün 0 hikâyesinden sonra: odaları bu oyuna özel doldurur.
   void startScavenge() {

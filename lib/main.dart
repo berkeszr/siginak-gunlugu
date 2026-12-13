@@ -8,6 +8,7 @@ import 'screens/shell.dart';
 import 'config.dart';
 import 'game/store.dart';
 import 'game/premium.dart';
+import 'game/progress.dart';
 import 'game/onboarding.dart';
 
 export 'theme.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
   api = GameApi();
   await gameStore.load();
   await premium.load();
+  await progress.load();
   runApp(const BunkerApp());
 }
 

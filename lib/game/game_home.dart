@@ -3,8 +3,11 @@ import '../content.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'events.dart';
 import 'game_screen.dart';
 import 'onboarding.dart';
+import 'progress.dart';
+import 'secrets.dart';
 import 'store.dart';
 import 'texts.dart';
 import 'ui_common.dart';
@@ -16,7 +19,7 @@ class GameHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: gameStore,
+      listenable: Listenable.merge([gameStore, progress]),
       builder: (context, _) {
         final g = gameStore.game;
         final going = gameStore.inProgress;
@@ -50,7 +53,7 @@ class GameHome extends StatelessWidget {
               Text(SeriesInfo.logline.v, style: TextStyles.body),
               const SizedBox(height: 20),
               if (going) ...[
-                PrimaryButton(lang.pick('Devam et · Gün ${g!.s.day}', 'Continue · Day ${g.s.day}'), icon: Icons.play_arrow_rounded, onPressed: () => GameScreen.open(context)),
+                PrimaryButton(lang.pick('Devam et · Gün ${g!.s.day}${g.hard ? ' · Zor' : ''}', 'Continue · Day ${g.s.day}${g.hard ? ' · Hard' : ''}'), icon: Icons.play_arrow_rounded, onPressed: () => GameScreen.open(context)),
                 const SizedBox(height: 10),
                 SecondaryButton(lang.pick('Yeni oyun', 'New game'), icon: Icons.restart_alt, onPressed: () async {
                   final ok = await confirmDialog(
@@ -61,21 +64,17 @@ class GameHome extends StatelessWidget {
                     yes: lang.pick('Baştan başla', 'Start over'),
                     no: lang.pick('Vazgeç', 'Cancel'),
                   );
-                  if (ok && context.mounted) {
-                    gameStore.newGame();
-                    GameScreen.open(context);
-                  }
+                  if (ok && context.mounted) await _start(context);
                 }),
               ] else
-                PrimaryButton(lang.pick('Oyuna başla', 'Start the game'), icon: Icons.play_arrow_rounded, onPressed: () {
-                  gameStore.newGame();
-                  GameScreen.open(context);
-                }),
+                PrimaryButton(lang.pick('Oyuna başla', 'Start the game'), icon: Icons.play_arrow_rounded, onPressed: () => _start(context)),
               if (g != null && !going && g.s.ending != null) ...[
                 const SizedBox(height: 8),
                 Text(lang.pick('Son oyun: ${endings[g.s.ending]!.title.tr}, Gün ${g.s.day}', 'Last game: ${endings[g.s.ending]!.title.en}, day ${g.s.day}'), style: TextStyles.bodyDim, textAlign: TextAlign.center),
               ],
               const SizedBox(height: 26),
+              const _Collection(),
+              const SizedBox(height: 22),
               SectionLabel(lang.pick('Aile', 'The family')),
               const SizedBox(height: 8),
               SizedBox(
@@ -120,5 +119,68 @@ class GameHome extends StatelessWidget {
         ]);
       },
     );
+  }
+}
+
+/// Yeni oyun: zor mod açıldıysa önce zorluk sorulur (dışarı dokunmak vazgeçer).
+Future<void> _start(BuildContext context) async {
+  var hard = false;
+  if (progress.hardUnlocked) {
+    final pick = await showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.6),
+      builder: (ctx) => BdDialog(
+        icon: Icons.local_fire_department_outlined,
+        title: lang.pick('Hangi zorluk?', 'Which difficulty?'),
+        body: Text(
+          lang.pick('Zor mod: Gün 0\'da 8 eşya, akıl sağlığı her gün 2 puan daha hızlı düşer, hastalık riski %30 fazla, konvoy için 1 bilgi daha gerekir.',
+              'Hard mode: 8 items on day 0, sanity drops 2 points faster each day, 30% more illness, and the convoy needs one more piece of information.'),
+          style: TextStyles.body.copyWith(color: Palette.paperDim),
+        ),
+        actions: [
+          PrimaryButton(lang.pick('Normal', 'Normal'), onPressed: () => Navigator.pop(ctx, false)),
+          const SizedBox(height: 8),
+          SizedBox(width: double.infinity, child: SecondaryButton(lang.pick('Zor', 'Hard'), icon: Icons.local_fire_department_outlined, onPressed: () => Navigator.pop(ctx, true))),
+        ],
+      ),
+    );
+    if (pick == null) return;
+    hard = pick;
+  }
+  if (!context.mounted) return;
+  gameStore.newGame(hard: hard);
+  GameScreen.open(context);
+}
+
+/// Sonlar ve gizli sahneler koleksiyonu: görülenler adıyla, görülmeyenler kilitli.
+class _Collection extends StatelessWidget {
+  const _Collection();
+
+  @override
+  Widget build(BuildContext context) {
+    final seen = progress.endings;
+    final found = progress.secrets;
+    Widget locked() => BdBadge('???', icon: Icons.lock_outline, color: Palette.paperDim);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionLabel(lang.pick('Sonlar · ${seen.length}/${endings.length}', 'Endings · ${seen.length}/${endings.length}')),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final e in endings.entries)
+          seen.contains(e.key)
+              ? BdBadge(e.value.title.v, icon: e.value.good ? Icons.wb_sunny_outlined : Icons.nightlight_outlined, color: Palette.ochre)
+              : locked(),
+      ]),
+      const SizedBox(height: 16),
+      SectionLabel(lang.pick('Gizli sahneler · ${found.length}/${secretIds.length}', 'Secret scenes · ${found.length}/${secretIds.length}')),
+      Wrap(spacing: 6, runSpacing: 6, children: [
+        for (final id in secretIds) found.contains(id) ? BdBadge(events[id]!.title.v, icon: Icons.auto_awesome_outlined, color: Palette.ochre) : locked(),
+      ]),
+      const SizedBox(height: 10),
+      Text(
+        progress.hardUnlocked
+            ? lang.pick('Zor mod açık: yeni oyunda seçebilirsin.', 'Hard mode unlocked: pick it when you start a new game.')
+            : lang.pick('Bir oyunu sonuna kadar oyna: zor mod açılır.', 'Finish one game to unlock hard mode.'),
+        style: TextStyles.bodyDim,
+      ),
+    ]);
   }
 }

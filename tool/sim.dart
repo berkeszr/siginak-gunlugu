@@ -10,13 +10,14 @@ final stat = <String, int>{};
 void main(List<String> args) {
   final n = args.isEmpty ? 2000 : int.parse(args.first);
   // 'smart': hikâyede yardımsever/akılcı seçenekleri (A) tercih eden bot, düşünerek oynayan oyuncuya yaklaşım.
-  final smart = args.length > 1 && args[1] == 'smart';
+  final smart = args.contains('smart');
+  final hard = args.contains('hard');
   var reached = 0, fullRescue = 0, anyRescue = 0, wholeFamily = 0;
   final endCount = <String, int>{};
   final evCount = <String, int>{};
   var days = 0, rescueInfo = 0;
   for (var i = 0; i < n; i++) {
-    var g = Game.newGame(i * 7919 + 13);
+    var g = Game.newGame(i * 7919 + 13, hard: hard);
     final bot = Rng(i + 99);
     g.startScavenge();
     botScavenge(g);
@@ -26,6 +27,8 @@ void main(List<String> args) {
       // kayıt/yükleme her gün denenir
       g = Game(GameState.fromJson(jsonDecode(jsonEncode(g.s.toJson())) as Map));
       evCount[g.s.eventId!] = (evCount[g.s.eventId!] ?? 0) + 1;
+      final side = g.s.flags['side'];
+      if (side is String && side.startsWith('H')) stat['gizli_$side'] = (stat['gizli_$side'] ?? 0) + 1;
       final r = g.suggestRation();
       g.applyRation(r.food, r.water);
       final ok = g.options.where((o) => o.ok(g)).toList();
@@ -58,7 +61,7 @@ void main(List<String> args) {
     days += g.day;
     rescueInfo += g.s.flags['rescue'] as int;
   }
-  print('oyun: $n${smart ? ' (akıllı bot)' : ''}  ortalama gün: ${(days / n).toStringAsFixed(1)}  ort. kurtarma bilgisi: ${(rescueInfo / n).toStringAsFixed(2)}');
+  print('oyun: $n${smart ? ' (akıllı bot)' : ''}${hard ? ' (zor mod)' : ''}  ortalama gün: ${(days / n).toStringAsFixed(1)}  ort. kurtarma bilgisi: ${(rescueInfo / n).toStringAsFixed(2)}');
   String pc(int k) => '${(100 * k / n).toStringAsFixed(1)}%';
   print('  20. güne ulaşan: ${pc(reached)}  ·  kurtarılan (herhangi): ${pc(anyRescue)}  ·  ailece kurtarılan: ${pc(fullRescue)}  ·  20. gün tüm aile: ${pc(wholeFamily)}');
   final keys = endCount.keys.toList()..sort((a, b) => endCount[b]!.compareTo(endCount[a]!));

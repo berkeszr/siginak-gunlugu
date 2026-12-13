@@ -17,6 +17,8 @@ const storyDays = <int, String>{
 const convoyOdds = [0.8, 0.65, 0.4, 0.2];
 /// Konvoyun sokağa girmesi için gereken kurtarma bilgisi.
 const convoyNeed = 4;
+/// Bu oyunda konvoy için gereken bilgi (zor modda bir fazla).
+int convoyNeedOf(Game g) => convoyNeed + (g.hard ? 1 : 0);
 
 /// Kapıya hikâyeden bir ziyaretçinin geldiği günler: o akşam takasçı gelmez.
 const visitorDays = {1, 3, 5, 8, 12, 13, 15, 16, 17, 20};
@@ -190,6 +192,7 @@ final storyEvents = <Ev>[
           Opt('A', const T('Elimizdekini ver', 'Give what we have'), (g) {
             g.sanity('selin', 10);
             g.s.flags['minaHelped'] = true;
+            g.chain('H01', 7); // gizli sahne: Mina'nın resmi (Gün 12)
             if (_useMedicine(g)) {
               g.say(const T('Selin dozu anlattı, adam iki kez tekrar etti. "Borcumu ödeyeceğim." Giderken kapağa bir harita çizdi: kuzey yolu.', 'Selin explained the dose; he repeated it twice. "I\'ll repay you." On his way out he scratched a map on the hatch: the north road.'));
               rescueUp(g);
@@ -221,6 +224,7 @@ final storyEvents = <Ev>[
           : const T('Radyo yok ama ses karşı evin hoparlöründen geliyor: "Burası Gece Kuşu. Konvoyun söylentisini duydum. Yayın bütün gece sürecek."', 'No radio here, but the voice carries from a speaker across the street: "This is Night Owl. I\'ve heard about the convoy. I\'ll be on the air all night."'),
       (g) => [
             Opt('A', const T('Bütün gece dinle', 'Listen all night'), (g) {
+              g.s.flags['owlListened'] = true;
               if (g.s.has('radio')) {
                 if (g.s.n('batteries') > 0) g.lose('batteries', 1);
               } else {
@@ -389,6 +393,7 @@ final storyEvents = <Ev>[
               if (_in(g, 'emir')) {
                 g.s.chars['emir']?.gone = true;
                 g.s.flags['emirLeft'] = true;
+                g.chain('H04', 4); // gizli sahne: Emir'in kâğıt uçağı (Gün 17)
                 g.sanity('can', -5);
               }
               g.sanityAll(8);
@@ -416,6 +421,8 @@ final storyEvents = <Ev>[
       (g) => const T('Günlüğün son sayfası: "Ranzanın arkasındaki duvar tek sıra tuğla." Kemal duvara vurdu. Boş bir ses geldi.', 'The diary\'s last page: "The wall behind the bunk is a single row of bricks." Kemal knocked on it. It sounded hollow.'),
       (g) => [
             Opt('A', const T('Duvarı aç', 'Open the wall'), (g) {
+              g.s.flags['wallOpened'] = true;
+              if (g.s.n('grandpa_diary') > 0) g.chain('H02', 2); // gizli sahne: dedenin teneke kutusu (Gün 16)
               final tools = g.able('kemal') != null && g.working('toolbox');
               if (!tools && g.r.chance(0.3)) {
                 final c = _runner(g);
@@ -466,6 +473,7 @@ final storyEvents = <Ev>[
       (g) => const T('"Polis! Silahlarınızı teslim edin." Kapağın üstünde iki ses. Üniforma var mı, görünmüyor.', '"Police! Hand over your weapons." Two voices above. Whether there are uniforms, nobody can see.'),
       (g) => [
             Opt('A', const T('Kimlik sor', 'Ask for ID'), (g) {
+              if (g.s.flags['owlListened'] == true) g.chain('H03', 2); // gizli sahne: Gece Kuşu kapıda (Gün 18)
               if (g.s.has('walkie') || g.s.has('radio')) {
                 rescueUp(g);
                 g.say(const T('Kemal frekansta Gece Kuşu\'na sordu. Cevap anında geldi: "Polis o sokakta değil. Ama konvoy hâlâ yirminci günde." Ayak sesleri uzaklaştı.', 'Kemal asked Night Owl on the air. The answer came at once: "No police on that street. But the convoy\'s still on day twenty." The footsteps left.'));
@@ -566,12 +574,12 @@ final storyEvents = <Ev>[
       forcedOnly: true, maxUses: 1, image: 'last_night'),
 
   Ev('S20', const T('Konvoy', 'The Convoy'),
-      (g) => rescue(g) >= convoyNeed
+      (g) => rescue(g) >= convoyNeedOf(g)
           ? const T('Karanlık çöktü. Uzaktan motor sesleri, kuzey yolundan. Gece Kuşu\'nun söylediği gün. Farlar sokağın başında yavaşladı. Kemal kapağın çarkına uzandı: "Ya şimdi, ya hiç."', 'Dark falls. Engines in the distance, on the north road. The day Night Owl promised. Headlights slow at the end of the street. Kemal reaches for the hatch wheel: "Now or never."')
           : const T('Karanlık çöktü. Çok uzaklardan motor sesleri. Bir konvoy mu? Hangi yolda? Kimse bilmiyor. Kemal kapağın çarkına uzandı.', 'Dark falls. Engines, very far away. A convoy? Which road? Nobody knows. Kemal reaches for the hatch wheel.'),
       (g) => [
             Opt('A', const T('İşaret ver', 'Signal them'), (g) {
-              final near = rescue(g) >= convoyNeed;
+              final near = rescue(g) >= convoyNeedOf(g);
               double odds;
               if (g.s.n('flare') > 0) {
                 g.lose('flare', 1);
