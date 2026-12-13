@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hold the Hatch · Day 0, the last minutes</title>
+<meta name="claude:search" content="Promo site for the survival story game Hold the Hatch, built as a playable demo of its first minutes. You move through five hand-drawn rooms of a family house, tap paper tags to carry up to ten items, then close the bunker hatch and see your inventory typed out in the dark. Dark, hand-drawn cartoon look with typewriter lettering; English with a Turkish toggle.">
+<meta name="description" content="Grey Fever is in the air and Grandpa's bunker is under the garden shed. Raid the house, carry ten things, and start the twenty-day story with what you grabbed.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231E1D1B'/><ellipse cx='16' cy='17' rx='10' ry='6' fill='%236F7273' stroke='%23EDE6D6' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<div class="sc-grain" aria-hidden="true"></div>
+
+<!-- Uygulamanın kendi çubuğu: menü, sayaç, dil. Pazarlama çubuğu değil. -->
+<header class="appbar">
+  <a class="appbar__mark" href="#kitchen" aria-label="Hold the Hatch, back to the kitchen">Hold the Hatch</a>
+  <nav class="appbar__rooms" aria-label="Rooms">
+    <a href="#kitchen" data-room-link="kitchen"></a>
+    <a href="#bathroom" data-room-link="bathroom"></a>
+    <a href="#living" data-room-link="living"></a>
+    <a href="#defne" data-room-link="defne"></a>
+    <a href="#garage" data-room-link="garage"></a>
+    <a href="#shed" data-room-link="shed" data-i18n="hatch"></a>
+  </nav>
+  <div class="appbar__right">
+    <a class="resume" data-resume hidden href="play/"></a>
+    <div class="carry" role="status" aria-live="polite">
+      <svg class="carry__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5a4 4 0 0 1 8 0v2M5 8h14l-1 12H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="carry__n">0</span><span class="carry__of">/ 10</span>
+      <span class="sr-only" data-carry-sr></span>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+    </div>
+  </div>
+  <div class="carrybar" aria-hidden="true"></div>
+</header>
+
+<main>
+
+  <!-- 1 · MUTFAK: pin. Sahne katmanları farklı hızlarda; ilk eşyalar burada. -->
+  <section id="kitchen" class="act act--kitchen" data-sc-act="pin" data-sc-span="2.2" data-room="kitchen">
+    <div data-sc-stage class="stage">
+      <div class="room" data-scene="kitchen">
+        <div class="room__planes">
+          <img class="plane plane--back" src="assets/scenes/kitchen-back.svg" alt="" data-sc-parallax="-0.9">
+          <div class="fog fog--window" aria-hidden="true" data-sc-parallax="-0.9"></div>
+          <img class="plane plane--mid" src="assets/scenes/kitchen-mid.svg" alt="" data-sc-parallax="-0.35">
+          <img class="plane plane--front" src="assets/scenes/kitchen-front.svg" alt="" data-sc-parallax="0.7">
+        </div>
+        <ul class="tags" data-tags="kitchen" aria-label="Kitchen"></ul>
+      </div>
+      <div class="intro">
+        <p class="intro__day" data-i18n="day0"></p>
+        <h1 class="intro__title">Hold the Hatch</h1>
+        <p class="intro__lede" data-i18n="lede"></p>
+        <p class="intro__how" data-i18n="how"></p>
+      </div>
+      <p class="flavor" data-flavor="kitchen"></p>
+    </div>
+  </section>
+
+  <!-- 2 · KORİDOR: pan. Banyo ve salon yan yana, dikey kaydırma yatay yürüyüş. -->
+  <section id="hall" class="act act--hall" data-sc-act="pan" data-sc-span="2.6">
+    <div data-sc-stage class="stage">
+      <div class="hall" data-sc-pan="0.02">
+        <article id="bathroom" class="hall__room" data-room="bathroom">
+          <div class="room" data-scene="bathroom">
+            <div class="room__planes">
+              <img class="plane" src="assets/scenes/bathroom-back.svg" alt="">
+              <img class="plane" src="assets/scenes/bathroom-mid.svg" alt="">
+              <img class="plane plane--front" src="assets/scenes/bathroom-front.svg" alt="">
+            </div>
+            <ul class="tags" data-tags="bathroom" aria-label="Bathroom"></ul>
+          </div>
+          <p class="flavor flavor--static" data-flavor="bathroom"></p>
+        </article>
+        <article id="living" class="hall__room" data-room="living">
+          <div class="room" data-scene="living">
+            <div class="room__planes">
+              <img class="plane" src="assets/scenes/living-back.svg" alt="">
+              <img class="plane" src="assets/scenes/living-mid.svg" alt="">
+              <img class="plane plane--front" src="assets/scenes/living-front.svg" alt="">
+            </div>
+            <ul class="tags" data-tags="living" aria-label="Living room"></ul>
+          </div>
+          <p class="flavor flavor--static" data-flavor="living"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · DEFNE'NİN ODASI: flow + reveal. Kapı aralanır gibi açılır. -->
+  <section id="defne" class="act act--defne sc-section" data-sc-act="flow" data-room="defne">
+    <div class="defne-wrap">
+      <div class="room" data-scene="defne" data-sc-reveal="right" data-sc-reveal-at="0.05 0.38">
+        <div class="room__planes">
+          <img class="plane" src="assets/scenes/defne-back.svg" alt="">
+          <img class="plane" src="assets/scenes/defne-mid.svg" alt="">
+          <img class="plane plane--front" src="assets/scenes/defne-front.svg" alt="">
+        </div>
+        <ul class="tags" data-tags="defne" aria-label="Defne's room"></ul>
+      </div>
+      <p class="flavor flavor--static" data-flavor="defne"></p>
+    </div>
+  </section>
+
+  <!-- 4 · GARAJ: pin. Sis kapının altından girip kaydırdıkça yayılır (--sc-p). -->
+  <section id="garage" class="act act--garage" data-sc-act="pin" data-sc-span="2" data-room="garage">
+    <div data-sc-stage class="stage">
+      <div class="room" data-scene="garage">
+        <div class="room__planes">
+          <img class="plane plane--back" src="assets/scenes/garage-back.svg" alt="" data-sc-parallax="-0.6">
+          <img class="plane plane--mid" src="assets/scenes/garage-mid.svg" alt="" data-sc-parallax="-0.2">
+          <div class="fog fog--floor" aria-hidden="true"></div>
+          <img class="plane plane--front" src="assets/scenes/garage-front.svg" alt="" data-sc-parallax="0.6">
+        </div>
+        <ul class="tags" data-tags="garage" aria-label="Garage"></ul>
+      </div>
+      <p class="flavor" data-flavor="garage"></p>
+    </div>
+  </section>
+
+  <!-- 5 · KULÜBE: bilinçli sessizlik. Yalnız açık kapak ve düğme. Basınca kapak çarpar (zirve). -->
+  <section id="shed" class="act act--shed sc-section" data-sc-act="flow">
+    <div class="shed">
+      <div class="room room--shed" data-scene="hatch">
+        <div class="room__planes">
+          <img class="plane" src="assets/scenes/hatch-back.svg" alt="">
+          <img class="plane plane--lid-open" src="assets/scenes/hatch-mid.svg" alt="">
+          <img class="plane plane--lid-closed" src="assets/scenes/hatch-closed.svg" alt="">
+          <div class="dust" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="shed__act">
+        <button type="button" class="godown" data-godown><span data-i18n="godown"></span> <span class="godown__n"></span></button>
+      </div>
+      <!-- Kapağa son koşu: oyundaki iki yığın -->
+      <div class="lastrun" hidden>
+        <h2 class="lastrun__title" data-i18n="lastRun"></h2>
+        <p class="lastrun__text" data-i18n="piles"></p>
+        <div class="lastrun__piles" data-piles></div>
+      </div>
+    </div>
+
+    <!-- Kapak kapanınca: karanlık, ziyaretçinin kendi envanteri, gerçek giriş noktası -->
+    <div class="bunker" hidden>
+      <div class="bunker__inner">
+        <p class="bunker__day" data-i18n="day1soon"></p>
+        <h2 class="bunker__title" data-i18n="carried"></h2>
+        <ul class="bunker__list" data-list></ul>
+        <p class="bunker__grandpa" data-i18n="grandpa"></p>
+        <ul class="bunker__warn" data-warn></ul>
+        <p class="bunker__line" data-i18n="whatever"></p>
+        <div class="bunker__actions">
+          <a class="cta" data-continue href="https://berkeszr.github.io/siginak-gunlugu/"><span data-i18n="continue"></span></a>
+          <button type="button" class="again" data-again data-i18n="again"></button>
+        </div>
+        <p class="bunker__facts" data-i18n="facts"></p>
+        <footer class="foot">
+          <span>Hold the Hatch · Sığınak Günlüğü</span>
+          <span data-i18n="demo"></span>
+        </footer>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Alt şerit: anlatıcı satırı (oyundaki gibi, alınan eşya sayısına göre değişir) -->
+<div class="narrator" aria-live="polite"><p class="narrator__line" data-narrator></p></div>
+
+<dialog class="confirm" data-confirm>
+  <p class="confirm__title" data-i18n="confirmTitle"></p>
+  <p class="confirm__body" data-confirm-body></p>
+  <div class="confirm__actions">
+    <button type="button" class="cta cta--small" data-confirm-yes data-i18n="godownShort"></button>
+    <button type="button" class="again" data-confirm-no data-i18n="keepLooking"></button>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="site.js"></script>
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+</body>
+</html>

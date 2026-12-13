@@ -1,0 +1,587 @@
+{
+ "rooms": [
+  {
+   "id": "kitchen",
+   "name": {
+    "tr": "Mutfak",
+    "en": "Kitchen"
+   },
+   "flavor": {
+    "tr": "Kemal dolapları tek tek açtı. Konserveler kendilerini seçtirmeyi bekliyordu.",
+    "en": "Kemal flung the cupboards open. The cans were waiting to be chosen."
+   },
+   "pool": [
+    {
+     "id": "canned",
+     "qty": 4,
+     "sure": true
+    },
+    {
+     "id": "canned",
+     "qty": 4,
+     "sure": true
+    },
+    {
+     "id": "canned",
+     "qty": 4,
+     "sure": false
+    },
+    {
+     "id": "water",
+     "qty": 4,
+     "sure": true
+    },
+    {
+     "id": "water",
+     "qty": 4,
+     "sure": true
+    },
+    {
+     "id": "water",
+     "qty": 4,
+     "sure": false
+    },
+    {
+     "id": "pasta",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "matches",
+     "qty": 5,
+     "sure": false
+    },
+    {
+     "id": "lighter",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "cat_food",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "candles",
+     "qty": 2,
+     "sure": false
+    }
+   ]
+  },
+  {
+   "id": "bathroom",
+   "name": {
+    "tr": "Banyo",
+    "en": "Bathroom"
+   },
+   "flavor": {
+    "tr": "Ecza dolabının aynasında Kemal kendi yüzünü gördü. Görmezden geldi.",
+    "en": "In the cabinet mirror Kemal saw his own face. He ignored it."
+   },
+   "pool": [
+    {
+     "id": "first_aid_kit",
+     "qty": 3,
+     "sure": false
+    },
+    {
+     "id": "fever_pills",
+     "qty": 1,
+     "sure": true
+    },
+    {
+     "id": "hygiene_kit",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "disinfectant",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "vitamins",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "water",
+     "qty": 2,
+     "sure": false
+    }
+   ]
+  },
+  {
+   "id": "living",
+   "name": {
+    "tr": "Salon",
+    "en": "Living room"
+   },
+   "flavor": {
+    "tr": "Televizyon hâlâ kırmızı ekranda aynı cümleyi tekrarlıyordu.",
+    "en": "The TV was still repeating the same sentence on a red screen."
+   },
+   "pool": [
+    {
+     "id": "radio",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "chess_set",
+     "qty": 1,
+     "sure": true
+    },
+    {
+     "id": "playing_cards",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "photo_album",
+     "qty": 1,
+     "sure": true
+    },
+    {
+     "id": "storybook",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "blanket",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "candles",
+     "qty": 2,
+     "sure": false
+    }
+   ]
+  },
+  {
+   "id": "defne",
+   "name": {
+    "tr": "Defne'nin odası",
+    "en": "Defne's room"
+   },
+   "flavor": {
+    "tr": "Duvarda posterler, yerde kıyafet dağı. Kemal ilk kez bu odaya izinsiz girdi.",
+    "en": "Posters on the wall, a mountain of clothes on the floor. Kemal entered without permission for the first time."
+   },
+   "pool": [
+    {
+     "id": "guitar",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "magazine",
+     "qty": 3,
+     "sure": true
+    },
+    {
+     "id": "walkie",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "map",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "flashlight",
+     "qty": 1,
+     "sure": false
+    }
+   ]
+  },
+  {
+   "id": "garage",
+   "name": {
+    "tr": "Garaj",
+    "en": "Garage"
+   },
+   "flavor": {
+    "tr": "Garaj kapısı gıcırdadı. Dışarıda sis kalınlaşıyordu.",
+    "en": "The garage door creaked. Outside, the fog was thickening."
+   },
+   "pool": [
+    {
+     "id": "gas_mask",
+     "qty": 1,
+     "sure": true
+    },
+    {
+     "id": "mask_filter",
+     "qty": 6,
+     "sure": true
+    },
+    {
+     "id": "mask_filter",
+     "qty": 6,
+     "sure": false
+    },
+    {
+     "id": "toolbox",
+     "qty": 1,
+     "sure": true
+    },
+    {
+     "id": "flashlight",
+     "qty": 1,
+     "sure": true
+    },
+    {
+     "id": "batteries",
+     "qty": 6,
+     "sure": false
+    },
+    {
+     "id": "duct_tape",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "padlock",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "axe",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "rifle",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "rope",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "camp_stove",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "hazmat_suit",
+     "qty": 1,
+     "sure": false
+    },
+    {
+     "id": "rat_trap",
+     "qty": 1,
+     "sure": false
+    }
+   ]
+  }
+ ],
+ "items": {
+  "canned": {
+   "tr": "Konserve",
+   "en": "Canned food",
+   "unit": 1,
+   "unitName": null
+  },
+  "water": {
+   "tr": "Su şişesi",
+   "en": "Water bottle",
+   "unit": 1,
+   "unitName": null
+  },
+  "pasta": {
+   "tr": "Makarna",
+   "en": "Pasta",
+   "unit": 1,
+   "unitName": null
+  },
+  "flashlight": {
+   "tr": "El feneri",
+   "en": "Flashlight",
+   "unit": 1,
+   "unitName": null
+  },
+  "batteries": {
+   "tr": "Pil",
+   "en": "Batteries",
+   "unit": 3,
+   "unitName": {
+    "tr": "gece",
+    "en": "nights"
+   }
+  },
+  "candles": {
+   "tr": "Mum",
+   "en": "Candles",
+   "unit": 1,
+   "unitName": null
+  },
+  "lighter": {
+   "tr": "Çakmak",
+   "en": "Lighter",
+   "unit": 1,
+   "unitName": null
+  },
+  "matches": {
+   "tr": "Kibrit",
+   "en": "Matches",
+   "unit": 5,
+   "unitName": {
+    "tr": "kullanım",
+    "en": "uses"
+   }
+  },
+  "radio": {
+   "tr": "Radyo",
+   "en": "Radio",
+   "unit": 1,
+   "unitName": null
+  },
+  "first_aid_kit": {
+   "tr": "İlk yardım çantası",
+   "en": "First aid kit",
+   "unit": 3,
+   "unitName": {
+    "tr": "kullanım",
+    "en": "uses"
+   }
+  },
+  "fever_pills": {
+   "tr": "Ateş düşürücü",
+   "en": "Fever pills",
+   "unit": 1,
+   "unitName": null
+  },
+  "vitamins": {
+   "tr": "Vitamin",
+   "en": "Vitamins",
+   "unit": 1,
+   "unitName": null
+  },
+  "disinfectant": {
+   "tr": "Dezenfektan",
+   "en": "Disinfectant",
+   "unit": 1,
+   "unitName": null
+  },
+  "hygiene_kit": {
+   "tr": "Hijyen kiti",
+   "en": "Hygiene kit",
+   "unit": 1,
+   "unitName": null
+  },
+  "gas_mask": {
+   "tr": "Gaz maskesi",
+   "en": "Gas mask",
+   "unit": 1,
+   "unitName": null
+  },
+  "mask_filter": {
+   "tr": "Maske filtresi",
+   "en": "Mask filter",
+   "unit": 3,
+   "unitName": {
+    "tr": "keşif",
+    "en": "trips"
+   }
+  },
+  "hazmat_suit": {
+   "tr": "Koruyucu tulum",
+   "en": "Hazmat suit",
+   "unit": 1,
+   "unitName": null
+  },
+  "toolbox": {
+   "tr": "Alet çantası",
+   "en": "Toolbox",
+   "unit": 1,
+   "unitName": null
+  },
+  "duct_tape": {
+   "tr": "Koli bandı",
+   "en": "Duct tape",
+   "unit": 1,
+   "unitName": null
+  },
+  "camp_stove": {
+   "tr": "Kamp ocağı",
+   "en": "Camp stove",
+   "unit": 1,
+   "unitName": null
+  },
+  "map": {
+   "tr": "Harita",
+   "en": "Town map",
+   "unit": 1,
+   "unitName": null
+  },
+  "walkie": {
+   "tr": "Telsiz",
+   "en": "Walkie-talkie",
+   "unit": 1,
+   "unitName": null
+  },
+  "rope": {
+   "tr": "Halat",
+   "en": "Rope",
+   "unit": 1,
+   "unitName": null
+  },
+  "bucket": {
+   "tr": "Kova",
+   "en": "Bucket",
+   "unit": 1,
+   "unitName": null
+  },
+  "rat_trap": {
+   "tr": "Fare kapanı",
+   "en": "Rat trap",
+   "unit": 1,
+   "unitName": null
+  },
+  "radio_parts": {
+   "tr": "Radyo parçaları",
+   "en": "Radio parts",
+   "unit": 1,
+   "unitName": null
+  },
+  "empty_can": {
+   "tr": "Boş konserve kutusu",
+   "en": "Empty can",
+   "unit": 1,
+   "unitName": null
+  },
+  "padlock": {
+   "tr": "Asma kilit",
+   "en": "Padlock",
+   "unit": 1,
+   "unitName": null
+  },
+  "axe": {
+   "tr": "Balta",
+   "en": "Axe",
+   "unit": 1,
+   "unitName": null
+  },
+  "rifle": {
+   "tr": "Av tüfeği",
+   "en": "Hunting rifle",
+   "unit": 1,
+   "unitName": null
+  },
+  "ammo_box": {
+   "tr": "Fişek kutusu",
+   "en": "Ammo box",
+   "unit": 1,
+   "unitName": null
+  },
+  "flare": {
+   "tr": "İşaret fişeği",
+   "en": "Signal flare",
+   "unit": 1,
+   "unitName": null
+  },
+  "blanket": {
+   "tr": "Battaniye",
+   "en": "Blankets",
+   "unit": 1,
+   "unitName": null
+  },
+  "chess_set": {
+   "tr": "Satranç",
+   "en": "Chess set",
+   "unit": 1,
+   "unitName": null
+  },
+  "playing_cards": {
+   "tr": "İskambil",
+   "en": "Playing cards",
+   "unit": 1,
+   "unitName": null
+  },
+  "magazine": {
+   "tr": "Dergi",
+   "en": "Magazine",
+   "unit": 3,
+   "unitName": {
+    "tr": "okuma",
+    "en": "reads"
+   }
+  },
+  "storybook": {
+   "tr": "Masal kitabı",
+   "en": "Storybook",
+   "unit": 1,
+   "unitName": null
+  },
+  "survival_guide": {
+   "tr": "Hayatta kalma kitabı",
+   "en": "Survival guide",
+   "unit": 1,
+   "unitName": null
+  },
+  "guitar": {
+   "tr": "Gitar",
+   "en": "Guitar",
+   "unit": 1,
+   "unitName": null
+  },
+  "photo_album": {
+   "tr": "Fotoğraf albümü",
+   "en": "Photo album",
+   "unit": 1,
+   "unitName": null
+  },
+  "diary": {
+   "tr": "Defter ve kalem",
+   "en": "Diary & pen",
+   "unit": 1,
+   "unitName": null
+  },
+  "havuc": {
+   "tr": "Havuç",
+   "en": "Carrot",
+   "unit": 1,
+   "unitName": null
+  },
+  "cat_food": {
+   "tr": "Kedi maması",
+   "en": "Cat food",
+   "unit": 1,
+   "unitName": null
+  },
+  "grandpa_diary": {
+   "tr": "Dedenin günlüğü",
+   "en": "Grandpa's diary",
+   "unit": 1,
+   "unitName": null
+  }
+ },
+ "carryLines": [
+  {
+   "tr": "Sirenler uzakta. Henüz.",
+   "en": "The sirens are far off. For now."
+  },
+  {
+   "tr": "Sokakta öksürük sesleri. Gri sis bahçe duvarına dayandı.",
+   "en": "Coughing in the street. The grey fog has reached the garden wall."
+  },
+  {
+   "tr": "Selin kapağın başından bağırıyor: \"Kemal, acele et!\"",
+   "en": "Selin is shouting from the hatch: \"Kemal, hurry!\""
+  },
+  {
+   "tr": "Sis bahçeye girdi. Bir şey daha, belki iki.",
+   "en": "The fog is in the garden. One more thing, maybe two."
+  },
+  {
+   "tr": "Kollar dolu. Kapağa!",
+   "en": "Arms full. To the hatch!"
+  }
+ ]
+}

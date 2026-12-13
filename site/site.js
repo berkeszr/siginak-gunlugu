@@ -1,0 +1,396 @@
+/* Hold the Hatch · Gün 0 demosu.
+   Oda içerikleri ve 10 eşya kuralı oyunun kodundan (data.js). Sayfa kendi mantığını çalıştırır;
+   kapakta okunan liste tamamen ziyaretçinin dokunduklarından hesaplanır ve oyuna ?carry= ile taşınır. */
+(function () {
+  'use strict';
+
+  // Ekibin Higgsfield'dan vereceği videolar. Boşken site CSS sisiyle ve çizilmiş kapakla çalışır.
+  var MEDIA = {
+    kitchenFog: '',  // assets/video/kitchen-fog.mp4  (16:9, döngü)
+    garageFog: '',   // assets/video/garage-fog.mp4   (16:9, döngü)
+    hatchSlam: ''    // assets/video/hatch-slam.mp4   (16:9, bir kez)
+  };
+  // Site ve oyun aynı yerde: site kökte, oyun play/ altında. Önizlemede (başka adres) yayındaki oyuna gider.
+  var GAME_URL = (/github\.io$/.test(location.hostname) || /\/siginak-gunlugu\//.test(location.pathname)) ? 'play/' : 'https://berkeszr.github.io/siginak-gunlugu/play/';
+  // Oyundaki iki yığın (engine.dart choosePack); kapak kapanmadan önce seçilir.
+  var PILES = {
+    A: { name: { en: 'The news pile', tr: 'Haber paketi' }, items: [['radio', 1], ['canned', 4], ['playing_cards', 1]] },
+    B: { name: { en: 'The care pile', tr: 'Bakım paketi' }, items: [['first_aid_kit', 3], ['water', 4], ['magazine', 3]] }
+  };
+  var LIMIT = 10;
+
+  var G = window.GAME;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var narrow = window.matchMedia('(max-width: 760px)').matches;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  // Telefonda sabitlenen ve yana kayan bölümler sıradan akışa döner: sahne üstte, eşyalar altında liste.
+  if (narrow) {
+    $$('[data-sc-act="pin"],[data-sc-act="pan"]').forEach(function (el) {
+      el.setAttribute('data-sc-act', 'flow');
+      el.removeAttribute('data-sc-span');
+      el.classList.add('sc-section');
+    });
+    $$('[data-sc-pan]').forEach(function (el) { el.removeAttribute('data-sc-pan'); });
+    $$('[data-sc-parallax]').forEach(function (el) { el.removeAttribute('data-sc-parallax'); });
+  }
+  document.documentElement.classList.toggle('is-narrow', narrow);
+
+  // ------------------------------------------------------------ dil
+  var STR = {
+    en: {
+      hatch: 'The hatch',
+      day0: 'Day 0 · The last minutes',
+      lede: 'Grey Fever is in the air. Grandpa’s old bunker waits under the garden shed. You have a few minutes in the house, and room for ten things.',
+      how: 'A playable demo of the game’s first minutes. Tap things to carry them, tap again to put them back. The rooms are different every visit.',
+      godown: 'Go down to the bunker', godownShort: 'Go down', keepLooking: 'Keep looking',
+      confirmTitle: 'Close the hatch?',
+      confirmBody: function (n) { return 'You can still take ' + n + ' more. Once the hatch closes there’s no going back.'; },
+      day1soon: 'The hatch is shut.',
+      carried: 'What you carried',
+      grandpa: 'Jan grabbed Carrot. Defne, her diary. Down below: Grandpa’s old bucket, two candles, a blanket and a survival guide.',
+      whatever: 'Whatever you carried is all you’ll have for twenty days.',
+      'continue': 'Continue to Day 1',
+      again: 'Raid the house again',
+      facts: 'In the game: twenty days, a choice every day, ten endings. It plays in your browser, in English or Turkish.',
+      demo: 'Demo of Day 0. Rooms and rules come from the game.',
+      noWater: 'No water.', noFood: 'No food.', noMask: 'No gas mask. Going outside will be risky.',
+      empty: 'Your arms are empty.',
+      battery: '3 nights of battery inside',
+      carrySr: function (n) { return 'Carrying ' + n + ' of ' + LIMIT; },
+      take: 'Carry', putBack: 'Put back',
+      lastRun: 'One last run', piles: 'Two piles were left on the table. Time for only one.',
+      yourGame: function (d) { return 'Your game · Day ' + d; }
+    },
+    tr: {
+      hatch: 'Kapak',
+      day0: 'Gün 0 · Son dakikalar',
+      lede: 'Gri Ateş havaya karıştı. Dedenin eski sığınağı bahçedeki kulübenin altında. Evde birkaç dakikan ve on eşyalık yerin var.',
+      how: 'Oyunun ilk dakikalarının oynanabilir demosu. Taşımak için eşyaya dokun, geri bırakmak için yine dokun. Odalar her ziyarette farklı.',
+      godown: 'Sığınağa in', godownShort: 'İn', keepLooking: 'Aramaya devam',
+      confirmTitle: 'Kapak kapansın mı?',
+      confirmBody: function (n) { return 'Daha ' + n + ' eşya alabilirsin. Kapak kapanınca geri dönülmez.'; },
+      day1soon: 'Kapak kapandı.',
+      carried: 'Taşıdıkların',
+      grandpa: 'Can, Havuç’u kaptı. Defne günlüğünü. Aşağıda dededen kalma bir kova, iki mum, bir battaniye ve bir hayatta kalma kitabı vardı.',
+      whatever: 'Ne taşıdıysan, yirmi gün o kadar.',
+      'continue': '1. güne devam et',
+      again: 'Evi yeniden ara',
+      facts: 'Oyunda: yirmi gün, her gün bir karar, on farklı son. Tarayıcıda, İngilizce ya da Türkçe oynanır.',
+      demo: 'Gün 0 demosu. Odalar ve kurallar oyundan.',
+      noWater: 'Hiç su yok.', noFood: 'Hiç yiyecek yok.', noMask: 'Gaz maskesi yok. Dışarı çıkmak riskli olacak.',
+      empty: 'Kolların boş.',
+      battery: 'içinde 3 gecelik pil',
+      carrySr: function (n) { return LIMIT + ' eşyadan ' + n + ' tanesi taşınıyor'; },
+      take: 'Taşı', putBack: 'Geri bırak',
+      lastRun: 'Kapağa son koşu', piles: 'Masada iki yığın kalmıştı. Yalnızca birine vakit vardı.',
+      yourGame: function (d) { return 'Oyunun · Gün ' + d; }
+    }
+  };
+  var lang = 'en';
+  try { var saved = localStorage.getItem('hth_lang'); if (saved === 'tr' || saved === 'en') lang = saved; } catch (e) {}
+  var t = function (k) { return STR[lang][k]; };
+
+  // ------------------------------------------------------------ durum
+  var state = { rooms: {}, taken: [], closed: false, pack: null };
+
+  function shuffleRooms() {
+    state.rooms = {};
+    G.rooms.forEach(function (room) {
+      // Oyundaki kural: "kesin" olanlar hep var, diğerleri %60 ihtimalle.
+      state.rooms[room.id] = room.pool.map(function (e, i) { return (e.sure || Math.random() < 0.6) ? i : -1; }).filter(function (i) { return i >= 0; });
+    });
+    state.taken = [];
+    state.closed = false;
+    state.pack = null;
+  }
+  function isTaken(room, i) { return state.taken.some(function (x) { return x.room === room && x.i === i; }); }
+  function itemLabel(entry) {
+    var def = G.items[entry.id];
+    var name = def ? def[lang] : entry.id;
+    if (def && def.unit > 1 && def.unitName) return { name: name, qty: entry.qty + ' ' + def.unitName[lang] };
+    return { name: name, qty: entry.qty > 1 ? '×' + entry.qty : '' };
+  }
+
+  // ------------------------------------------------------------ çizim
+  function renderTags() {
+    G.rooms.forEach(function (room) {
+      var ul = $('[data-tags="' + room.id + '"]');
+      if (!ul) return;
+      ul.innerHTML = '';
+      ul.setAttribute('aria-label', room.name[lang]);
+      state.rooms[room.id].forEach(function (i) {
+        var entry = room.pool[i];
+        var a = room.anchors[i];
+        var li = document.createElement('li');
+        li.className = 'tag-slot';
+        li.style.setProperty('--x', (a[0] / 16) + '%');
+        li.style.setProperty('--y', (a[1] / 9) + '%');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tag';
+        var lab = itemLabel(entry);
+        b.innerHTML = '<img class="tag__img" alt="" src="assets/items/' + entry.id + '.svg"><span class="tag__text"><span class="tag__name"></span> <span class="tag__qty"></span></span>';
+        b.querySelector('.tag__name').textContent = lab.name;
+        b.querySelector('.tag__qty').textContent = lab.qty;
+        b.dataset.room = room.id; b.dataset.i = i;
+        b.addEventListener('click', onTag);
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+    });
+    syncTags();
+  }
+  function syncTags() {
+    var full = state.taken.length >= LIMIT;
+    $$('.tag').forEach(function (b) {
+      var on = isTaken(b.dataset.room, +b.dataset.i);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-taken', on);
+      b.classList.toggle('is-blocked', !on && (full || state.closed));
+      b.disabled = state.closed;
+      b.title = on ? t('putBack') : t('take');
+    });
+    var n = state.taken.length;
+    $('.carry__n').textContent = n;
+    $('[data-carry-sr]').textContent = t('carrySr')(n);
+    $('.carrybar').style.setProperty('--fill', n / LIMIT);
+    $('.godown__n').textContent = '(' + n + '/' + LIMIT + ')';
+    $('[data-narrator]').textContent = carryLine(n)[lang];
+  }
+  function carryLine(n) {
+    var L = G.carryLines; // oyundaki sıra: 0, <4, <7, <limit, dolu
+    return n === 0 ? L[0] : n < 4 ? L[1] : n < 7 ? L[2] : n < LIMIT ? L[3] : L[4];
+  }
+  function bump() {
+    var c = $('.carry');
+    c.classList.remove('is-bump'); void c.offsetWidth; c.classList.add('is-bump');
+  }
+  function onTag(ev) {
+    if (state.closed) return;
+    var b = ev.currentTarget, room = b.dataset.room, i = +b.dataset.i;
+    var k = state.taken.findIndex(function (x) { return x.room === room && x.i === i; });
+    if (k >= 0) state.taken.splice(k, 1);
+    else if (state.taken.length < LIMIT) { state.taken.push({ room: room, i: i }); bump(); }
+    else { b.classList.remove('is-shake'); void b.offsetWidth; b.classList.add('is-shake'); return; }
+    syncTags();
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $$('[data-i18n]').forEach(function (el) { var v = t(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+    $$('[data-room-link]').forEach(function (a) {
+      var id = a.dataset.roomLink; if (id === 'shed') return;
+      var r = G.rooms.filter(function (x) { return x.id === id; })[0]; a.textContent = r.name[lang];
+    });
+    $$('[data-flavor]').forEach(function (p) {
+      var r = G.rooms.filter(function (x) { return x.id === p.dataset.flavor; })[0];
+      p.innerHTML = '<span class="flavor__room"></span> <span class="flavor__text"></span>';
+      p.querySelector('.flavor__room').textContent = r.name[lang] + '.';
+      p.querySelector('.flavor__text').textContent = r.flavor[lang];
+    });
+    $$('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false'); });
+    renderTags();
+    if (state.closed) renderBunker(false);
+    if (!$('.lastrun').hidden) renderPiles();
+    updateContinue();
+    updateResume();
+  }
+  $$('[data-lang]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      lang = b.dataset.lang;
+      try { localStorage.setItem('hth_lang', lang); } catch (e) {}
+      applyLang();
+    });
+  });
+
+  // ------------------------------------------------------------ videolar (varsa)
+  function addLoop(sel, src) {
+    if (!src || reduced) return;
+    var host = $(sel); if (!host) return;
+    var v = document.createElement('video');
+    v.className = 'plane plane--video'; v.src = src; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+    v.setAttribute('aria-hidden', 'true');
+    v.addEventListener('error', function () { v.remove(); });
+    host.querySelector('.room__planes').insertBefore(v, host.querySelector('.plane--mid'));
+  }
+  addLoop('[data-scene="kitchen"]', MEDIA.kitchenFog);
+  addLoop('[data-scene="garage"]', MEDIA.garageFog);
+
+  // ------------------------------------------------------------ kapak
+  var dlg = $('[data-confirm]');
+  $('[data-godown]').addEventListener('click', function () {
+    if (state.closed) return;
+    var left = LIMIT - state.taken.length;
+    if (left > 0 && dlg && dlg.showModal) {
+      $('[data-confirm-body]').textContent = t('confirmBody')(left);
+      dlg.showModal();
+    } else showPiles();
+  });
+  if (dlg) {
+    $('[data-confirm-yes]').addEventListener('click', function () { dlg.close(); showPiles(); });
+    $('[data-confirm-no]').addEventListener('click', function () { dlg.close(); });
+  }
+
+  // Kapağa son koşu: oyundaki gibi iki yığından biri.
+  function renderPiles() {
+    var host = $('[data-piles]');
+    host.innerHTML = '';
+    ['A', 'B'].forEach(function (k) {
+      var P = PILES[k];
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pile pile--' + k; b.dataset.pack = k;
+      b.innerHTML = '<span class="pile__key" aria-hidden="true">' + k + '</span><span class="pile__name"></span><span class="pile__items"></span>';
+      b.querySelector('.pile__name').textContent = P.name[lang];
+      var box = b.querySelector('.pile__items');
+      P.items.forEach(function (it) {
+        var lab = itemLabel({ id: it[0], qty: it[1] });
+        var s = document.createElement('span'); s.className = 'pile__item';
+        s.innerHTML = '<img alt="" src="assets/items/' + it[0] + '.svg"><span></span>';
+        s.querySelector('span').textContent = lab.name + (lab.qty ? ' ' + lab.qty : '');
+        box.appendChild(s);
+      });
+      b.addEventListener('click', function () { state.pack = k; $('.lastrun').hidden = true; closeHatch(); });
+      host.appendChild(b);
+    });
+  }
+  function showPiles() {
+    if (state.closed) return;
+    renderPiles();
+    $('.shed__act').hidden = true;
+    var lr = $('.lastrun'); lr.hidden = false;
+    lr.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    var first = lr.querySelector('.pile'); if (first) first.focus({ preventScroll: true });
+  }
+
+  function closeHatch() {
+    state.closed = true;
+    syncTags();
+    var shed = $('.shed');
+    var finish = function () {
+      document.body.classList.add('is-dark');
+      setTimeout(function () { renderBunker(true); }, reduced ? 0 : 650);
+    };
+    if (reduced) { shed.classList.add('is-closed'); finish(); return; }
+    if (MEDIA.hatchSlam) {
+      var v = document.createElement('video');
+      v.className = 'plane plane--video plane--slam'; v.src = MEDIA.hatchSlam; v.muted = true; v.playsInline = true;
+      shed.querySelector('.room__planes').appendChild(v);
+      v.addEventListener('ended', finish);
+      v.addEventListener('error', function () { v.remove(); slam(); });
+      v.play().catch(function () { v.remove(); slam(); });
+    } else slam();
+    function slam() {
+      shed.classList.add('is-slamming');
+      setTimeout(function () { shed.classList.add('is-closed'); }, 240);
+      setTimeout(finish, 900);
+    }
+  }
+
+  function renderBunker(type) {
+    var bunker = $('.bunker');
+    bunker.hidden = false;
+    var list = $('[data-list]');
+    list.innerHTML = '';
+    // Aynı eşya birden çok odadan alındıysa tek satırda toplanır (oyunun envanteri gibi).
+    var sum = {}, order = [];
+    var addIt = function (id, q) { if (!(id in sum)) { sum[id] = 0; order.push(id); } sum[id] += q; };
+    state.taken.forEach(function (x) {
+      var e = G.rooms.filter(function (r) { return r.id === x.room; })[0].pool[x.i];
+      addIt(e.id, e.qty);
+    });
+    if (state.pack) PILES[state.pack].items.forEach(function (it) { addIt(it[0], it[1]); });
+    var lines = order.map(function (id) {
+      var lab = itemLabel({ id: id, qty: sum[id] });
+      var extra = id === 'flashlight' ? ' (' + t('battery') + ')' : '';
+      return lab.name + (lab.qty ? ' ' + lab.qty : '') + extra;
+    });
+    var ids2 = order.slice();
+    if (!lines.length) { lines = [t('empty')]; ids2 = [null]; }
+    lines.forEach(function (s, n) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="sr-only"></span><img class="bunker__img" alt="" aria-hidden="true"><span class="typed" aria-hidden="true"></span>';
+      li.querySelector('.sr-only').textContent = s;
+      li.dataset.text = s;
+      var im = li.querySelector('.bunker__img');
+      if (ids2[n]) im.src = 'assets/items/' + ids2[n] + '.svg'; else im.remove();
+      list.appendChild(li);
+    });
+    var ids = order;
+    var warn = [];
+    if (ids.indexOf('water') < 0) warn.push(t('noWater'));
+    if (ids.indexOf('canned') < 0 && ids.indexOf('pasta') < 0) warn.push(t('noFood'));
+    if (ids.indexOf('gas_mask') < 0) warn.push(t('noMask'));
+    var w = $('[data-warn]'); w.innerHTML = '';
+    warn.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; w.appendChild(li); });
+    updateContinue();
+    if (type) {
+      bunker.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      typeLines($$('li', list));
+    } else $$('li .typed', list).forEach(function (s) { s.textContent = s.parentNode.dataset.text; });
+    $('.narrator').classList.add('is-gone');
+  }
+  function typeLines(items) {
+    if (reduced) { items.forEach(function (li) { li.querySelector('.typed').textContent = li.dataset.text; }); $('.bunker').classList.add('is-typed'); return; }
+    var k = 0;
+    (function next() {
+      if (k >= items.length) { $('.bunker').classList.add('is-typed'); return; }
+      var li = items[k++], s = li.dataset.text, n = 0, out = li.querySelector('.typed');
+      (function tick() {
+        out.textContent = s.slice(0, ++n);
+        if (n < s.length) setTimeout(tick, 22); else setTimeout(next, 160);
+      })();
+    })();
+  }
+  function updateContinue() {
+    var picks = state.taken.map(function (x) { return x.room + '.' + x.i; }).join(',');
+    var href = GAME_URL + '?lang=' + lang + (picks ? '&carry=' + picks : '') + (state.pack ? '&pack=' + state.pack : '');
+    $('[data-continue]').setAttribute('href', href);
+  }
+  $('[data-again]').addEventListener('click', function () {
+    shuffleRooms();
+    document.body.classList.remove('is-dark');
+    $('.shed').classList.remove('is-slamming', 'is-closed');
+    $('.shed__act').hidden = false;
+    $('.lastrun').hidden = true;
+    $('.bunker').hidden = true;
+    $('.bunker').classList.remove('is-typed');
+    $('.narrator').classList.remove('is-gone');
+    renderTags();
+    updateContinue();
+    document.getElementById('kitchen').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  // ------------------------------------------------------------ menüde hangi oda
+  var links = $$('[data-room-link]');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var id = e.target.id;
+        links.forEach(function (a) { a.classList.toggle('is-here', a.dataset.roomLink === id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['kitchen', 'bathroom', 'living', 'defne', 'garage', 'shed'].forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+  }
+
+  // Aynı sitede kayıtlı bir oyun varsa (oyunun kendi kaydı), çubukta ona dönüş bağlantısı.
+  function savedGame() {
+    try {
+      var raw = localStorage.getItem('flutter.bunker_game_save_v1');
+      if (!raw) return null;
+      var g = JSON.parse(JSON.parse(raw));
+      return g && g.phase !== 'ended' && g.day > 0 ? g : null;
+    } catch (e) { return null; }
+  }
+  function updateResume() {
+    var a = $('[data-resume]'), g = savedGame();
+    if (!a) return;
+    if (g) { a.hidden = false; a.textContent = t('yourGame')(g.day); a.href = GAME_URL; } else a.hidden = true;
+  }
+
+  shuffleRooms();
+  applyLang();
+  updateResume();
+})();

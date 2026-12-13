@@ -25,11 +25,12 @@ Future<void> main() async {
   await gameStore.load();
   await premium.load();
   await progress.load();
-  // Tanıtım sitesinden gelinirse: ?lang=en|tr ve ?carry=oda.sıra,... (Gün 0'da seçilen eşyalar)
+  // Tanıtım sitesinden gelinirse: ?lang=en|tr, ?carry=oda.sıra,... (Gün 0'da seçilen eşyalar) ve ?pack=A|B (iki yığın)
   final q = Uri.base.queryParameters;
   if (q['lang'] == 'en' || q['lang'] == 'tr') lang.value = q['lang']!;
   final carry = q['carry'];
   if (carry != null && carry.isNotEmpty) {
+    gameStore.pendingPack = q['pack'];
     gameStore.pendingCarry = [
       for (final p in carry.split(','))
         if (p.split('.').length == 2 && int.tryParse(p.split('.')[1]) != null) (p.split('.')[0], int.parse(p.split('.')[1])),

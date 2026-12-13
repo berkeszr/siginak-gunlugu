@@ -37,6 +37,8 @@ class GameStore extends ChangeNotifier {
 
   /// Tanıtım sitesinden gelen Gün 0 seçimi (`?carry=kitchen.0,garage.3`). Varsa ana ekranda düğme çıkar.
   List<(String, int)>? pendingCarry;
+  /// Sitede kapak kapanmadan seçilen yığın (A/B). Varsa oyun doğrudan Gün 1'den başlar.
+  String? pendingPack;
 
   /// Sitede seçilen eşyalarla yeni oyun: Gün 0 eşya toplama atlanır, iki yığın seçimiyle devam eder.
   void startFromCarry() {
@@ -44,6 +46,8 @@ class GameStore extends ChangeNotifier {
     if (picks == null) return;
     final g = Game.newGame(DateTime.now().microsecondsSinceEpoch % 2000000000);
     g.loadCarry(picks);
+    if (pendingPack == 'A' || pendingPack == 'B') g.choosePack(pendingPack!);
+    pendingPack = null;
     game = g;
     pendingCarry = null;
     notifyListeners();
