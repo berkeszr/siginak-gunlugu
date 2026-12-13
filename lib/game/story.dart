@@ -136,7 +136,7 @@ final storyEvents = <Ev>[
           Opt('B', const T('Alma', 'Turn him away'), (g) {
             g.sanityAll(-15);
             g.sanity('selin', -10);
-            g.say(const T('Kapak kapandı. Emir karşı evde tek başına kaldı. Can kimseyle konuşmadı.', 'The hatch closed. Emir stayed alone in the house across the street. Jan didn\'t speak to anyone.'));
+            g.say(const T('Kapak kapandı. Emir üç ev ötede tek başına kaldı. Can kimseyle konuşmadı.', 'The hatch closed. Emir stayed alone, three houses down. Jan didn\'t speak to anyone.'));
           }),
         ];
       },
@@ -303,7 +303,7 @@ final storyEvents = <Ev>[
   Ev('S10', const T('Emir\'e Haber', 'News for Emir'),
       (g) => _in(g, 'emir')
           ? const T('Kapağın aralığından katlanmış bir kâğıt düştü. Emir el yazısını hemen tanıdı: "Babam! Belediye binasındaymış. Beni arıyor."', 'A folded note fell through the gap. Emir recognised the handwriting at once: "My dad! He\'s at the town hall. He\'s looking for me."')
-          : const T('Kapağın aralığından katlanmış bir kâğıt düştü: "Oğlum Emir\'i gören var mı? Murat Yılmaz, belediye binası." Karşı evin penceresinde Emir hâlâ tek başına.', 'A folded note fell through the gap: "Has anyone seen my son Emir? Murat Yılmaz, town hall." In the window across the street, Emir is still alone.'),
+          : const T('Kapağın aralığından katlanmış bir kâğıt düştü: "Oğlum Emir\'i gören var mı? Murat Yılmaz, belediye binası." Üç ev ötedeki pencerede Emir hâlâ tek başına.', 'A folded note fell through the gap: "Has anyone seen my son Emir? Murat Yılmaz, town hall." Three houses down, Emir is still alone in the window.'),
       (g) => [
             Opt('A', const T('Cevap yaz, yeri söyle', 'Write back and tell him where'), (g) {
               g.s.flags['fatherComing'] = true;
@@ -357,8 +357,8 @@ final storyEvents = <Ev>[
 
   Ev('S12', const T('Levyeli Üçlü', 'Three with Crowbars'),
       (g) => g.s.flags['sawCrowbars'] == true
-          ? const T('Bahçede gördükleri üç gölge geri geldi. Kapağın üstünde ayak sesleri ve metal sürtünmesi. "Burada biri var, kokusu geliyor."', 'The three shadows from the garden are back. Footsteps above, metal scraping. "Someone\'s down there, I can smell it."')
-          : const T('Kapağın üstünde ayak sesleri ve metal sürtünmesi. Üç kişi, levyelerle kapağı yokluyor. "Burada biri var, kokusu geliyor."', 'Footsteps above, metal scraping. Three people testing the hatch with crowbars. "Someone\'s down there, I can smell it."'),
+          ? const T('Bahçede gördükleri üç gölge geri geldi. Kapağın üstünde ayak sesleri ve metal sürtünmesi. "Burada biri var, çorba kokusu geliyor."', 'The three shadows from the garden are back. Footsteps above, metal scraping. "Someone\'s down there. I can smell the soup."')
+          : const T('Kapağın üstünde ayak sesleri ve metal sürtünmesi. Üç kişi, levyelerle kapağı yokluyor. "Burada biri var, çorba kokusu geliyor."', 'Footsteps above, metal scraping. Three people testing the hatch with crowbars. "Someone\'s down there. I can smell the soup."'),
       (g) => [
             Opt('A', const T('Blöf yap', 'Bluff'), (g) {
               final odds = g.s.n('rifle') > 0 ? 0.85 : g.s.has('padlock') ? 0.7 : 0.5;
@@ -383,7 +383,7 @@ final storyEvents = <Ev>[
   Ev('S13', const T('Emir\'in Babası', 'Emir\'s Father'),
       (g) => _in(g, 'emir')
           ? const T('Kapakta nazik vuruşlar. "Ben Murat Yılmaz. Oğlumu koruduğunuz için…" Sesi çatladı. Emir merdivenin dibinde donup kaldı.', 'Gentle knocks. "I\'m Murat Yılmaz. For keeping my son safe…" His voice cracked. Emir froze at the foot of the ladder.')
-          : const T('Kapakta nazik vuruşlar. "Ben Murat Yılmaz. Emir\'i buldum. Karşı evdeymiş." Yanında Emir, Can\'a el sallıyor.', 'Gentle knocks. "I\'m Murat Yılmaz. I found Emir. He was across the street." Emir is beside him, waving at Jan.'),
+          : const T('Kapakta nazik vuruşlar. "Ben Murat Yılmaz. Emir\'i buldum. Üç ev ötedeymiş." Yanında Emir, Can\'a el sallıyor.', 'Gentle knocks. "I\'m Murat Yılmaz. I found Emir. He was three houses down." Emir is beside him, waving at Jan.'),
       (g) => [
             Opt('A', const T('Uğurla, yollarına gitsinler', 'Let them go on their way'), (g) {
               if (_in(g, 'emir')) {
