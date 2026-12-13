@@ -98,6 +98,8 @@ for si, sh in enumerate(spec["shots"]):
         parts.append((t, y, sg)); 
         if sg.get("en"): subs.append((cursor+t+0.06, cursor+t+len(y)/SR-0.1, sg["en"], sg.get("tr","")))
         t += len(y)/SR + GAP
+    for name_ in sh.get("sfx_after", []):
+        s_ = SFX[name_](); parts.append((t, s_, None)); t += len(s_)/SR*0.7
     dur = max(sh.get("min", 2.6), t - GAP + sh.get("post", 0.45) + sh.get("hold", 0))
     dur = round(dur*30)/30
     for (o, y, _) in parts: timeline.append((cursor+o, y, sh.get("gain",1.0)))
