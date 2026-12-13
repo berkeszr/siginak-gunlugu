@@ -8,7 +8,7 @@ VOICE = {'N':'e2a2d2e6-9ed2-59cd-82af-feaa27f8a678','K':'e18664a7-ee4f-5273-acf8
  'D':'032386ec-491b-5bdc-81ac-49e9a6a2c89d','J':'73a45c18-0c56-4642-a61e-f6b303f8ded1','ST':'1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5',
  'E':'0178ef57-ada4-43d9-992b-8d9221045bb4','NO':'563f728c-e249-5a85-97ab-8461e8c09da6','JU':'ca12fd00-218c-5198-b10c-7d36e768c12c',
  'V':'195e386a-cb61-5c1b-a53b-0e2f0669c408','M':'95429266-c0ac-4137-a209-63b8812b0f23','P1':'d603a8cd-3fe1-55e0-9245-617a2589131e',
- 'P2':'dc1c0a41-53cd-53af-aec5-ab637840505f','T':'1ffcdbb3-078b-5491-959d-359e3021e917'}
+ 'P2':'dc1c0a41-53cd-53af-aec5-ab637840505f','T':'dc1c0a41-53cd-53af-aec5-ab637840505f'}
 FOLDER='6db315d1-bfbb-4fea-bc16-3d730ca0f62a'
 def tts(t):
     t = re.sub(r"\bJan\b", "Jahn", t); t = t.replace("Yılmaz","Yilmaz").replace("Aydın","Aydin")

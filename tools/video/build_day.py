@@ -48,8 +48,12 @@ for v in (vars_ or [None]):
 for k, shots in d["clips"].items():
     sp = [spec_shot(s) for s in shots]
     sp[-1].setdefault("post", 0.9)
+    # sonuç klibi en az ~5 sn: tek kareli kısa kliplerde son kareyi tut
+    sp[-1].setdefault("min", 5.0 if len(sp) == 1 else 3.2)
     jobs.append(dict(name=f"{tag}_clip_{k}", shots=sp))
 os.makedirs(f"{V}/spec", exist_ok=True)
+only = sys.argv[2] if len(sys.argv) > 2 else None
 for j in jobs:
+    if only and only not in j["name"]: continue
     f = f"{V}/spec/{j['name']}.json"; json.dump(j, open(f,"w"), indent=1)
     subprocess.run(["python3",f"{V}/bin/render.py",f,f"{V}/out"],check=True)
