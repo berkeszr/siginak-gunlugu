@@ -36,7 +36,10 @@ Future<void> main() async {
         if (p.split('.').length == 2 && int.tryParse(p.split('.')[1]) != null) (p.split('.')[0], int.parse(p.split('.')[1])),
     ];
     if (!premium.onboarded) premium.finishOnboarding(); // tanıtımı sitede gördü
-    if (!gameStore.inProgress) gameStore.startFromCarry();
+    if (!gameStore.inProgress) {
+      gameStore.startFromCarry();
+      gameStore.openOnArrival = true;
+    }
   }
   runApp(const BunkerApp());
 }

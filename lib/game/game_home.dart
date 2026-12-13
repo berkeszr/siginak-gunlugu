@@ -24,6 +24,12 @@ class GameHome extends StatelessWidget {
         final g = gameStore.game;
         final going = gameStore.inProgress;
         final top = MediaQuery.paddingOf(context).top;
+        if (gameStore.openOnArrival && going) {
+          gameStore.openOnArrival = false;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (context.mounted) GameScreen.open(context);
+          });
+        }
         return ListView(padding: EdgeInsets.zero, children: [
           SizedBox(
             height: 260 + top,

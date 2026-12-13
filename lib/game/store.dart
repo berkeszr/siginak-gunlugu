@@ -39,6 +39,8 @@ class GameStore extends ChangeNotifier {
   List<(String, int)>? pendingCarry;
   /// Sitede kapak kapanmadan seçilen yığın (A/B). Varsa oyun doğrudan Gün 1'den başlar.
   String? pendingPack;
+  /// Siteden yeni gelindi: ana ekran açılınca oyun ekranı kendiliğinden açılır (bir kez).
+  bool openOnArrival = false;
 
   /// Sitede seçilen eşyalarla yeni oyun: Gün 0 eşya toplama atlanır, iki yığın seçimiyle devam eder.
   void startFromCarry() {
