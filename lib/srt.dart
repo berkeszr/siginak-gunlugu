@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:http/http.dart' as http;
 
 class Cue {
@@ -26,6 +27,8 @@ List<Cue> parseSrt(String src) {
 
 Future<List<Cue>> loadSrt(String? url) async {
   if (url == null) return [];
+  // Uygulamayla gelen altyazı: "asset:assets/subs/d03_ep_A_tr.srt"
+  if (url.startsWith('asset:')) return parseSrt(await rootBundle.loadString(url.substring(6)));
   final r = await http.get(Uri.parse(url));
   return r.statusCode == 200 ? parseSrt(r.body) : [];
 }

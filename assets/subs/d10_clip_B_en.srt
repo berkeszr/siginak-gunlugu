@@ -1,0 +1,8 @@
+1
+00:00:00,410 --> 00:00:02,230
+What if the wrong people read it?
+
+2
+00:00:02,610 --> 00:00:03,770
+Nobody had an answer.
+

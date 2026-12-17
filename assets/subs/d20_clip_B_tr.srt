@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:01,730
+Kendi yolumuzu buluruz.
+

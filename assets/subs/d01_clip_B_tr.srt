@@ -1,0 +1,4 @@
+1
+00:00:00,792 --> 00:00:05,513
+Kemal çarkı çevirdi. Vuruşlar durdu. Bekleyiş durmadı.
+

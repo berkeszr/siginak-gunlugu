@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:06,030
+Eğildi ve bir yol fısıldadı. Gerçek olup olmadığını yalnızca konvoy biliyordu.
+

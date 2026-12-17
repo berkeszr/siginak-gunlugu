@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,310
+By morning the box was gone. Someone else was braver.
+

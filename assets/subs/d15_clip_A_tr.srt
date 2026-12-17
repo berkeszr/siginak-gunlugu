@@ -1,0 +1,8 @@
+1
+00:00:00,410 --> 00:00:01,210
+Teşekkürler.
+
+2
+00:00:01,310 --> 00:00:04,650
+Hurdacı bunu ilk kez sırıtmadan söyledi.
+

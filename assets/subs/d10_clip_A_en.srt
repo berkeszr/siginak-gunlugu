@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:05,570
+The reply was rewritten three times. Kemal weighted it down with a stone.
+
