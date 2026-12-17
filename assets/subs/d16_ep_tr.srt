@@ -1,0 +1,28 @@
+1
+00:00:03,598 --> 00:00:04,618
+Gün on altı.
+
+2
+00:00:05,577 --> 00:00:08,717
+Polis! Silahlarınızı verin ve yavaşça yukarı çıkın.
+
+3
+00:00:09,677 --> 00:00:10,917
+Silahımız yok.
+
+4
+00:00:11,297 --> 00:00:13,317
+O zaman endişelenecek bir şey yok.
+
+5
+00:00:14,277 --> 00:00:20,537
+Bir fener. Bir ses. Bir kol. Üniforma var mıydı, kimse göremedi.
+
+6
+00:00:21,510 --> 00:00:22,490
+Bunlar iyiler mi?
+
+7
+00:00:24,410 --> 00:00:29,570
+A: Kimlik iste. B: Cevap verme. Sen olsan ne yapardın?
+

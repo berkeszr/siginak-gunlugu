@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,030
+Kimse nefes almadı. Fener uzun süre aradı.
+

@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,910
+Emir whispered something to Jan. Jan never told anyone what.
+

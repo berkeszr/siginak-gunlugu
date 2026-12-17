@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,910
+Emir Jan'a bir şey fısıldadı. Jan ne olduğunu hiç kimseye söylemedi.
+

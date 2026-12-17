@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:03,670
+Anlayışla başını salladı. Bu daha kötüydü.
+

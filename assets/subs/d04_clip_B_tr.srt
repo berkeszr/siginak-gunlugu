@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,630
+Beklediler. Selin uyumadı. Başka kimse de uyumadı.
+
