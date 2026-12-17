@@ -46,35 +46,61 @@ class _PlayerScreenState extends State<PlayerScreen> {
   VideoPlayerController? _vc;
   Map<String, List<Cue>> _subs = {'tr': [], 'en': []};
   bool _subsOn = true, _finished = false, _failed = false;
+  /// Hatanın kısa açıklaması (ekranda küçük yazıyla gösterilir, sorun bildirmek için).
+  String? _errorText;
+  String? _ignoredError;
 
   @override
   void initState() {
     super.initState();
-    final url = _media.video;
-    if (url == null) {
-      _failed = true;
-    } else {
-      final vc = VideoPlayerController.networkUrl(Uri.parse(url));
-      _vc = vc;
-      vc.addListener(_tick);
-      vc.initialize().then((_) {
-        if (mounted) {
-          setState(() {});
-          vc.play();
-        }
-      }).catchError((_) {
-        if (mounted) setState(() => _failed = true);
-      });
-    }
+    _load();
     Future.wait([loadSrt(_media.srtTr), loadSrt(_media.srtEn)])
         .then((r) { if (mounted) setState(() => _subs = {'tr': r[0], 'en': r[1]}); })
         .catchError((_) {});
   }
 
+  void _load() {
+    final url = _media.video;
+    if (url == null) {
+      _failed = true;
+      return;
+    }
+    final vc = VideoPlayerController.networkUrl(Uri.parse(url));
+    _vc = vc;
+    vc.addListener(_tick);
+    vc.initialize().then((_) {
+      if (mounted) {
+        setState(() {});
+        vc.play();
+      }
+    }).catchError((Object e) {
+      if (mounted) setState(() { _failed = true; _errorText ??= '$e'; });
+    });
+  }
+
+  /// Hata ekranındaki "Tekrar dene": oynatıcıyı baştan kurar.
+  void _retry() {
+    _vc?.removeListener(_tick);
+    _vc?.dispose();
+    setState(() {
+      _vc = null;
+      _failed = false;
+      _errorText = null;
+      _ignoredError = null;
+    });
+    _load();
+  }
+
   void _tick() {
     final v = _vc!.value;
-    if (v.hasError && !_failed) {
-      setState(() => _failed = true);
+    if (v.hasError && v.errorDescription != _ignoredError && !_failed) {
+      final d = v.errorDescription ?? '';
+      // Oynatma izni yok (otomatik oynatma engeli): video yüklü, duraklatılmış görünür, dokununca başlar.
+      if (v.isInitialized && d.contains('NotAllowed')) {
+        setState(() => _ignoredError = d);
+        return;
+      }
+      setState(() { _failed = true; _errorText = d; });
       return;
     }
     if (!_finished && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration - const Duration(milliseconds: 300)) {
@@ -134,7 +160,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       const Icon(Icons.videocam_off_outlined, size: 40, color: Palette.paperDim),
                       const SizedBox(height: 10),
                       Text(lang.t('video_error'), style: TextStyles.heading),
+                      if (_errorText != null && _errorText!.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(_errorText!, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyles.bodyDim.copyWith(fontSize: 11)),
+                      ],
                       const SizedBox(height: 16),
+                      SizedBox(width: 220, child: PrimaryButton(lang.pick('Tekrar dene', 'Try again'), icon: Icons.refresh, onPressed: _retry)),
+                      const SizedBox(height: 10),
                       SizedBox(width: 220, child: SecondaryButton(lang.t('continue'), onPressed: () => Navigator.of(context).pop())),
                     ]),
                   )
