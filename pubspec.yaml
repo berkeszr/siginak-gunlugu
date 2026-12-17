@@ -24,6 +24,7 @@ flutter:
   assets:
     - assets/images/
     - assets/game/
+    - assets/subs/
   fonts:
     - family: SpecialElite
       fonts:

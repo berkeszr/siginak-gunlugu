@@ -1,0 +1,8 @@
+1
+00:00:00,410 --> 00:00:04,010
+Emir aşağı indi. Jan hemen Havuç'u tanıttı.
+
+2
+00:00:04,390 --> 00:00:05,190
+Burada o yönetir.
+

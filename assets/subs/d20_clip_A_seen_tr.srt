@@ -1,0 +1,8 @@
+1
+00:00:00,410 --> 00:00:03,170
+Kemal ellerinde kalan ışığı kaldırdı.
+
+2
+00:00:04,143 --> 00:00:07,403
+Motorlar durdu. Bir far iki kez yanıp söndü.
+

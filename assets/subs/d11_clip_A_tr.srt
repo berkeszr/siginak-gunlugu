@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,350
+Biri gece yarısı bir lamba ve dedenin krokisiyle dışarı çıktı.
+

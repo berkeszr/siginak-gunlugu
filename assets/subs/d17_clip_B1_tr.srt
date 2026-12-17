@@ -1,0 +1,8 @@
+1
+00:00:00,410 --> 00:00:01,850
+Sana da lazım.
+
+2
+00:00:02,230 --> 00:00:05,710
+Hurdacı ilk kez söyleyecek bir şey bulamadı.
+

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../content.dart';
 import '../i18n.dart';
+import '../screens/episode_screen.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import 'engine.dart';
@@ -12,6 +13,7 @@ import 'scavenge.dart';
 import 'store.dart';
 import 'texts.dart';
 import 'ui_common.dart';
+import 'videos.dart';
 
 /// Oyunun tam ekran akışı: Gün 0 → (sabah → olay → sonuç → akşam → gece) × 20 → son.
 class GameScreen extends StatelessWidget {
@@ -44,6 +46,7 @@ class GameScreen extends StatelessWidget {
                 choice: _chosenLabel(g),
                 lines: s.result,
                 image: eventImage(s.eventId!),
+                video: resultVideo(g),
                 button: lang.pick('Devam', 'Continue'),
                 onNext: () => gameStore.act((g) => g.finishResult()),
               ),
@@ -244,6 +247,10 @@ class _Intro extends StatelessWidget {
         T('Can, Havuç\'u kaptı. Defne günlüğünü. Aşağıda dededen kalma bir kova, iki mum, bir battaniye ve bir hayatta kalma kitabı vardı. Gerisi yoktu.', 'Jan grabbed Carrot. Defne, her diary. Down below: Grandpa\'s old bucket, two candles, a blanket and a survival guide. Nothing else.'),
         T('Selin çocukları sığınağa indirdi. Kemal kapağın başında durdu: birkaç dakikası vardı. Ne taşırsa, yirmi gün o kadar.', 'Selin took the kids down into the bunker. Kemal stood at the hatch: he had a few minutes. Whatever he carried was all they\'d have for twenty days.'),
       ]),
+      if (introVideo(g) != null) ...[
+        const SizedBox(height: 14),
+        WatchVideoButton(introVideo(g)!, lang.pick('Gün 0: Son dakikalar', 'Day 0: The last minutes')),
+      ],
       const SizedBox(height: 18),
       Text(lang.pick('Evde 5 oda var. Hepsinden toplam ${g.carryCap} eşya taşıyabilirsin. Neyi seçersen, sığınakta sadece o olacak.', 'The house has 5 rooms. You can carry ${g.carryCap} things in total from all of them. Whatever you choose is all you\'ll have in the bunker.'), style: TextStyles.bodyDim),
       const SizedBox(height: 12),
@@ -581,6 +588,10 @@ class _Event extends StatelessWidget {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
       const TipBanner('event', Tips.event),
       ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2, child: BdImage(eventImage(e.id), placeholder: e.title.v, alignment: const Alignment(0, -0.4)))),
+      if (episodeVideo(g) != null) ...[
+        const SizedBox(height: 10),
+        WatchVideoButton(episodeVideo(g)!, e.title.v, primary: true),
+      ],
       const SizedBox(height: 14),
       Text(e.title.v, style: TextStyles.title),
       const SizedBox(height: 10),
@@ -677,7 +688,9 @@ class _Lines extends StatelessWidget {
   final List<T> lines;
   final VoidCallback onNext;
   final (String, String)? choice;
-  const _Lines({required this.heading, required this.lines, required this.button, required this.onNext, required this.image, this.choice});
+  /// Seçimin sonuç klibi (varsa "Sonucu izle" düğmesi çıkar).
+  final String? video;
+  const _Lines({required this.heading, required this.lines, required this.button, required this.onNext, required this.image, this.choice, this.video});
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
@@ -695,6 +708,10 @@ class _Lines extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(child: Text(lang.pick('Seçimin: ', 'You chose: ') + choice!.$2, style: TextStyles.body.copyWith(fontWeight: FontWeight.w700))),
         ]),
+        const SizedBox(height: 10),
+      ],
+      if (video != null) ...[
+        WatchVideoButton(video!, heading, label: lang.pick('Sonucu izle', 'Watch what happened')),
         const SizedBox(height: 10),
       ],
       PaperCard(lines, heading: lang.up(heading)),
@@ -1350,5 +1367,36 @@ class _End extends StatelessWidget {
       const SizedBox(height: 10),
       SecondaryButton(lang.pick('Ana ekran', 'Home'), icon: Icons.home_outlined, onPressed: () => Navigator.of(context).maybePop()),
     ]);
+  }
+}
+
+// ------------------------------------------------------------------ video
+/// Klibi tam ekran oynatıcıda açar. Video bitince "Devam" ile oyuna dönülür.
+class WatchVideoButton extends StatelessWidget {
+  final String id, title;
+  final String? label;
+  final bool primary;
+  const WatchVideoButton(this.id, this.title, {super.key, this.label, this.primary = false});
+
+  void _open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => PlayerScreen(
+          titleTr: title,
+          titleEn: title,
+          media: videoMedia(id),
+          decision: (ctx) => Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: SizedBox(width: 240, child: PrimaryButton(lang.pick('Devam', 'Continue'), icon: Icons.arrow_forward, onPressed: () => Navigator.of(ctx).pop())),
+            ),
+          ),
+        ),
+      ));
+
+  @override
+  Widget build(BuildContext context) {
+    final text = label ?? lang.pick('Bölümü izle', 'Watch the episode');
+    return primary
+        ? PrimaryButton(text, icon: Icons.play_circle_fill, onPressed: () => _open(context))
+        : SecondaryButton(text, icon: Icons.play_circle_outline, onPressed: () => _open(context));
   }
 }

@@ -1,0 +1,4 @@
+1
+00:00:00,410 --> 00:00:04,190
+Everyone slept. Night Owl talked to nobody until morning.
+

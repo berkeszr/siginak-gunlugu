@@ -1,0 +1,12 @@
+1
+00:00:00,410 --> 00:00:02,030
+Take Carrot. He's brave.
+
+2
+00:00:02,410 --> 00:00:05,030
+You keep him. Someone has to guard you.
+
+3
+00:00:05,410 --> 00:00:07,270
+And the hatch closed behind her.
+
