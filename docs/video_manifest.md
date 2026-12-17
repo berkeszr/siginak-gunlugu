@@ -130,3 +130,9 @@ Gün 2'de 3 kare yeniden üretildi (karakterler küçük çıkmıştı), sayıya
 - Gün 0/1 için SRT yok (bu videolar önceden altyazısız üretilmişti). R2'deki `day1_b.mp4` sesi bozuk; düzeltilmiş sürümler Higgsfield'de, R2 güncellenmedi (yetki yok).
 - Gün 2'deki `d02_09` karesinde ayakkabı merdiven yerine ranzada.
 - Videolar oyun koduna bağlanmadı.
+
+## Oyundaki yerleri (R2)
+
+- 71 mp4 dosyası Cloudflare R2'de, `bunker-diaries` bucket'ının `oyun/` klasöründe duruyor. Herkese açık adres: `https://pub-8a50edf27f0d488292788df3ff9c6367.r2.dev/oyun/<klip>.mp4`.
+- Gün 0 ve Gün 1 açılışlarının adları değişti: `day0_v3` → `d00_ep`, `day1_a_v5` → `d01_ep_A`, `day1_b_v5` → `d01_ep_B`.
+- Altyazılar uygulamanın içinde, `assets/subs/` klasöründe. Hangi klibin ne zaman açılacağını `lib/game/videos.dart` belirliyor.

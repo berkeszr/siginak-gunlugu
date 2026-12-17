@@ -7,9 +7,9 @@ import '../models.dart';
 import 'engine.dart';
 import 'story.dart';
 
-/// R2 deposunun herkese açık adresi, ör. https://pub-xxxx.r2.dev
+/// R2 deposunun herkese açık adresi (bunker-diaries bucket'ı, oyun/ klasörü).
 /// Derlerken değiştirmek için: --dart-define=VIDEO_BASE_URL=https://...
-const videoBaseUrl = String.fromEnvironment('VIDEO_BASE_URL', defaultValue: '');
+const videoBaseUrl = String.fromEnvironment('VIDEO_BASE_URL', defaultValue: 'https://pub-8a50edf27f0d488292788df3ff9c6367.r2.dev/oyun');
 
 bool get videosEnabled => videoBaseUrl.isNotEmpty;
 

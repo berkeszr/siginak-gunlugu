@@ -1,4 +1,4 @@
-// flutter test --dart-define=VIDEO_BASE_URL=https://example.r2.dev test/videos_test.dart
+// flutter test test/videos_test.dart
 import 'package:bunker_diaries/game/engine.dart';
 import 'package:bunker_diaries/game/videos.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,7 +15,7 @@ void main() {
       g.choose('B');
       expect(resultVideo(g), 'd01_clip_B');
       expect(videoMedia('d01_clip_B').srtTr, 'asset:assets/subs/d01_clip_B_tr.srt');
-      expect(videoMedia('d01_clip_B').video, 'https://example.r2.dev/d01_clip_B.mp4');
+      expect(videoMedia('d01_clip_B').video, '$videoBaseUrl/d01_clip_B.mp4');
     }
   });
 
