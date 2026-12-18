@@ -10,6 +10,7 @@ import 'progress.dart';
 import 'secrets.dart';
 import 'store.dart';
 import 'texts.dart';
+import '../web_nav.dart';
 import 'ui_common.dart';
 
 /// 1. sekme: Oyun. İlk giriş "Oyuna başla", kayıt varsa "Devam et".
@@ -172,6 +173,12 @@ Future<void> _start(BuildContext context) async {
     hard = pick;
   }
   if (!context.mounted) return;
+  // Web'de normal oyun sitenin Gün 0 sayfasıyla (5 oda, çizilmiş eşyalar) başlar; seçilenler ?carry= ile geri gelir.
+  // Zor modda 8 eşya sınırı var, o yüzden zor mod uygulamanın kendi eşya toplamasıyla başlar.
+  if (!hard && canOpenHouseRaid) {
+    openHouseRaid(lang.value);
+    return;
+  }
   gameStore.newGame(hard: hard);
   GameScreen.open(context);
 }

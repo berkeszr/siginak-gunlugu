@@ -191,8 +191,12 @@
 <!-- Gün 0 bölümü (oyunun ilk videosu). Kapatınca durur. -->
 <dialog class="player" data-player aria-label="Day 0: The last minutes">
   <button type="button" class="player__close" data-player-close aria-label="Close">&times;</button>
+  <!-- Higgsfield CloudFront: r2.dev bazı internet bağlantılarında (ör. Türkiye'de bazı operatörler) açılmıyor. -->
   <video class="player__video" controls playsinline preload="none" data-player-video
-    src="https://pub-8a50edf27f0d488292788df3ff9c6367.r2.dev/oyun/d00_ep.mp4"></video>
+    src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/76854aee-9766-4d1c-9471-967e40d0f065.mp4">
+    <track kind="subtitles" srclang="en" label="English" src="assets/subs/d00_en.vtt">
+    <track kind="subtitles" srclang="tr" label="Türkçe" src="assets/subs/d00_tr.vtt">
+  </video>
 </dialog>
 
 <dialog class="confirm" data-confirm>

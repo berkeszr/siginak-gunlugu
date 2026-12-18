@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'web_nav.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'game_api.dart';
@@ -36,11 +37,12 @@ Future<void> main() async {
         if (p.split('.').length == 2 && int.tryParse(p.split('.')[1]) != null) (p.split('.')[0], int.parse(p.split('.')[1])),
     ];
     if (!premium.onboarded) premium.finishOnboarding(); // tanıtımı sitede gördü
-    if (!gameStore.inProgress) {
-      gameStore.startFromCarry();
-      gameStore.openOnArrival = true;
-    }
+    // Sitede kapağı kapatıp "Gün 1'e devam" demek yeni bir oyun demek: eski oyun varsa yerine geçer.
+    gameStore.startFromCarry();
+    gameStore.openOnArrival = true;
   }
+  // Tek seferlik parametreler adreste kalmasın: sayfa yenilenince oyun yeniden kurulmasın.
+  clearLaunchQuery();
   runApp(const BunkerApp());
 }
 

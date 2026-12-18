@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:video_player/video_player.dart';
+import 'srt.dart';
 import 'video_backend_stub.dart' if (dart.library.js_interop) 'video_backend_web.dart' as platform;
 
 /// Oynatıcının kullandığı en küçük video arayüzü.
@@ -23,6 +24,14 @@ abstract class VideoBackend extends ChangeNotifier {
   void play();
   void pause();
   Widget view();
+
+  /// Altyazıyı videonun kendisi çiziyor (web: <track>, iPhone'da tam ekranda da görünür).
+  /// O zaman oynatıcı ekranı altyazıyı ayrıca çizmez.
+  bool get nativeSubs => false;
+  /// Dil → altyazı satırları (bir kez verilir).
+  void setSubtitles(Map<String, List<Cue>> subs) {}
+  /// Gösterilecek dil; null = altyazı kapalı.
+  void showSubtitles(String? lang) {}
 
   static VideoBackend create(String url) => kIsWeb ? platform.createWebBackend(url) : _NativeBackend(url);
 }

@@ -2,6 +2,7 @@ import 'dart:js_interop';
 import 'dart:ui_web' as ui_web;
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
+import 'srt.dart';
 import 'video_backend.dart';
 
 VideoBackend createWebBackend(String url) => _WebBackend(url);
@@ -83,6 +84,34 @@ class _WebBackend extends VideoBackend {
 
   @override
   void pause() => _el.pause();
+
+  // Altyazı: <video> öğesinin kendi metin izleri. Flutter'ın çizdiği yazı iPhone Safari'de
+  // video katmanının arkasında kalabiliyor; iz ise videonun içinde (tam ekranda da) görünür.
+  final Map<String, web.TextTrack> _tracks = {};
+  String? _shown;
+
+  @override
+  bool get nativeSubs => true;
+
+  @override
+  void setSubtitles(Map<String, List<Cue>> subs) {
+    subs.forEach((code, cues) {
+      if (cues.isEmpty || _tracks.containsKey(code)) return;
+      final tr = _el.addTextTrack('subtitles', code == 'tr' ? 'Türkçe' : 'English', code);
+      tr.mode = 'hidden';
+      for (final c in cues) {
+        tr.addCue(web.VTTCue(c.start.inMilliseconds / 1000, c.end.inMilliseconds / 1000, c.text));
+      }
+      _tracks[code] = tr;
+    });
+    showSubtitles(_shown);
+  }
+
+  @override
+  void showSubtitles(String? lang) {
+    _shown = lang;
+    _tracks.forEach((code, t) => t.mode = code == lang ? 'showing' : 'disabled');
+  }
 
   @override
   Widget view() => HtmlElementView(viewType: _type);

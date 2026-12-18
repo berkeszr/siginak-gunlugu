@@ -92,6 +92,9 @@
   };
   var lang = 'en';
   try { var saved = localStorage.getItem('hth_lang'); if (saved === 'tr' || saved === 'en') lang = saved; } catch (e) {}
+  // Oyundan "Yeni oyun" ile gelinirse dil adreste: ?lang=tr|en
+  var qLang = (location.search.match(/[?&]lang=(tr|en)\b/) || [])[1];
+  if (qLang) { lang = qLang; try { localStorage.setItem('hth_lang', lang); } catch (e) {} }
   var t = function (k) { return STR[lang][k]; };
 
   // ------------------------------------------------------------ durum
@@ -223,8 +226,14 @@
   // ------------------------------------------------------------ Gün 0 videosu
   var player = $('[data-player]'), pv = $('[data-player-video]');
   if (player && player.showModal) {
+    // Altyazı: sayfanın dilindeki iz açık, diğeri kapalı (iPhone tam ekranında da görünür).
+    var subs = function () {
+      var tt = pv.textTracks || [];
+      for (var i = 0; i < tt.length; i++) tt[i].mode = tt[i].language === lang ? 'showing' : 'disabled';
+    };
     $('[data-watch]').addEventListener('click', function () {
       player.showModal();
+      subs();
       var p = pv.play(); if (p && p.catch) p.catch(function () {});
     });
     var stop = function () { pv.pause(); };

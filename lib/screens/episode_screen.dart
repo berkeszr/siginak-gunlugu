@@ -54,8 +54,26 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.initState();
     _load();
     Future.wait([loadSrt(_media.srtTr), loadSrt(_media.srtEn)])
-        .then((r) { if (mounted) setState(() => _subs = {'tr': r[0], 'en': r[1]}); })
+        .then((r) {
+          if (!mounted) return;
+          setState(() => _subs = {'tr': r[0], 'en': r[1]});
+          _applySubs();
+        })
         .catchError((_) {});
+    lang.addListener(_onLang);
+  }
+
+  /// Altyazıyı videonun kendisi çiziyorsa (web) satırları ve dili ona ver.
+  void _applySubs() {
+    final vb = _vb;
+    if (vb == null) return;
+    vb.setSubtitles(_subs);
+    vb.showSubtitles(_subsOn ? lang.value : null);
+  }
+
+  void _onLang() {
+    _vb?.showSubtitles(_subsOn ? lang.value : null);
+    if (mounted) setState(() {});
   }
 
   void _load() {
@@ -67,6 +85,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final vb = VideoBackend.create(url);
     _vb = vb;
     vb.addListener(_tick);
+    _applySubs();
     // Adres hiç yanıt vermezse sonsuza kadar "yükleniyor"da kalmasın (dokunuş bekleyen video hariç).
     Future.delayed(const Duration(seconds: 20), () {
       if (mounted && identical(_vb, vb) && !vb.ready && !vb.needsTap && !_failed) {
@@ -110,6 +129,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    lang.removeListener(_onLang);
     _vb?.removeListener(_tick);
     _vb?.dispose();
     super.dispose();
@@ -122,7 +142,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     // Web'de video öğesi baştan ekranda durur; kapak ilk oynatmaya kadar üstünde kalır.
     final showView = vb != null && !_failed && (ready || vb.showBeforeReady);
     final covered = !_started || !ready;
-    final cue = _subsOn && ready && !_finished ? cueAt(_subs[lang.value] ?? const [], vb!.position) : null;
+    final cue = _subsOn && ready && !_finished && !(vb?.nativeSubs ?? false) ? cueAt(_subs[lang.value] ?? const [], vb!.position) : null;
     final progress = ready && vb!.duration.inMilliseconds > 0 ? vb.position.inMilliseconds / vb.duration.inMilliseconds : 0.0;
     final tapToStart = vb != null && !_failed && !_finished && vb.needsTap && !vb.playing;
     final paused = ready && _started && !vb!.playing && !_finished;
@@ -247,7 +267,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   IconButton(
                     tooltip: lang.t('subtitles'),
                     icon: Icon(_subsOn ? Icons.closed_caption : Icons.closed_caption_disabled, color: Palette.paper),
-                    onPressed: () => setState(() => _subsOn = !_subsOn),
+                    onPressed: () {
+                      setState(() => _subsOn = !_subsOn);
+                      _vb?.showSubtitles(_subsOn ? lang.value : null);
+                    },
                   ),
                   const LangToggle(),
                   const SizedBox(width: 8),

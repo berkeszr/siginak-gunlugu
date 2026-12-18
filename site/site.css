@@ -318,3 +318,6 @@ body.is-dark .shed { opacity: 0.25; transition: opacity 600ms; }
 .player__video { height: min(92svh, 177.78vw); aspect-ratio: 9 / 16; max-width: 100vw; background: #000; border-radius: 10px; }
 .player__close { position: fixed; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 30px; line-height: 1; color: var(--paper); background: rgb(14 13 12 / 0.8); border: 2px solid #4a4741; border-radius: 50%; cursor: pointer; z-index: 2; }
 @media (min-width: 761px) { .act--kitchen .intro .watch { grid-column: 1; margin-top: var(--sc-3); justify-self: start; } }
+
+/* Gün 0 videosunun altyazısı */
+.player__video::cue { color: #fff; background: rgb(0 0 0 / 0.62); font-family: var(--sc-font-text); font-weight: 700; font-size: 1.05rem; line-height: 1.3; }

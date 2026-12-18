@@ -12,6 +12,7 @@ import 'premium.dart';
 import 'scavenge.dart';
 import 'store.dart';
 import 'texts.dart';
+import '../web_nav.dart';
 import 'ui_common.dart';
 import 'videos.dart';
 
@@ -254,7 +255,8 @@ class _Intro extends StatelessWidget {
       const SizedBox(height: 18),
       Text(lang.pick('Evde 5 oda var. Hepsinden toplam ${g.carryCap} eşya taşıyabilirsin. Neyi seçersen, sığınakta sadece o olacak.', 'The house has 5 rooms. You can carry ${g.carryCap} things in total from all of them. Whatever you choose is all you\'ll have in the bunker.'), style: TextStyles.bodyDim),
       const SizedBox(height: 12),
-      PrimaryButton(lang.pick('Eve koş', 'Run into the house'), icon: Icons.directions_run, onPressed: () => gameStore.act((g) => g.startScavenge())),
+      PrimaryButton(lang.pick('Eve koş', 'Run into the house'), icon: Icons.directions_run,
+          onPressed: () => g.carryCap == 10 && canOpenHouseRaid ? openHouseRaid(lang.value) : gameStore.act((g) => g.startScavenge())),
     ]);
   }
 }
