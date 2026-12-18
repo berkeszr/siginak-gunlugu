@@ -11,11 +11,11 @@ void main() {
       g.s.phase = 'event';
       expect(g.s.eventId, 'S01');
       expect(episodeVideo(g), 'd01_ep_$pack');
-      expect(videoMedia(episodeVideo(g)!).srtTr, isNull);
+      expect(videoMedia(episodeVideo(g)!).srtTr, 'asset:assets/subs/d01_ep_${pack}_tr.srt');
       g.choose('B');
       expect(resultVideo(g), 'd01_clip_B');
       expect(videoMedia('d01_clip_B').srtTr, 'asset:assets/subs/d01_clip_B_tr.srt');
-      expect(videoMedia('d01_clip_B').video, '$videoBaseUrl/d01_clip_B.mp4');
+      expect(videoMedia('d01_clip_B').video, '$videoBaseUrl/c6748b84-35ca-4d9f-be25-52582a967761.mp4');
     }
   });
 
