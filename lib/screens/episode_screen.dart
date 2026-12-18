@@ -36,7 +36,9 @@ class PlayerScreen extends StatefulWidget {
   /// Kapak: varsayılan Bunker kapağı; diğer diziler ağ adresi verebilir.
   final String? coverUrl;
   final WidgetBuilder decision;
-  const PlayerScreen({super.key, required this.titleTr, required this.titleEn, required this.media, required this.decision, this.heroTag, this.coverUrl});
+  /// Geç'e basınca karar katmanı yerine oynatıcı doğrudan kapansın (oyundaki "Bölümü izle" düğmeleri).
+  final bool skipCloses;
+  const PlayerScreen({super.key, required this.titleTr, required this.titleEn, required this.media, required this.decision, this.heroTag, this.coverUrl, this.skipCloses = false});
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
@@ -119,6 +121,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
     } else {
       setState(() {});
     }
+  }
+
+  void _skip() {
+    _vb?.pause();
+    if (widget.skipCloses) {
+      Navigator.of(context).maybePop();
+      return;
+    }
+    setState(() => _finished = true);
   }
 
   void _togglePlay() {
@@ -279,6 +290,34 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ),
           ),
         ),
+
+        // Geç: videoyu bitmiş say, karar anına geç
+        if (!_finished && !_failed)
+          Positioned(
+            right: 12,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Material(
+                  color: Palette.ochre,
+                  shape: const StadiumBorder(side: BorderSide(color: Color(0xFF121110), width: 2)),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: _skip,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 10, 12, 10),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(lang.pick('Geç', 'Skip'), style: TextStyles.label.copyWith(color: Palette.ink, fontSize: 16, fontWeight: FontWeight.w800)),
+                        const Icon(Icons.chevron_right_rounded, color: Palette.ink, size: 24),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
 
         // Karar anı
         if (_finished) widget.decision(context),

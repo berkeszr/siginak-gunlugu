@@ -1385,6 +1385,7 @@ class WatchVideoButton extends StatelessWidget {
           titleTr: title,
           titleEn: title,
           media: videoMedia(id),
+          skipCloses: true,
           decision: (ctx) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),

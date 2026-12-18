@@ -69,10 +69,6 @@
         <h1 class="intro__title">Hold the Hatch</h1>
         <p class="intro__lede" data-i18n="lede"></p>
         <p class="intro__how" data-i18n="how"></p>
-        <button type="button" class="watch" data-watch>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-          <span data-i18n="watch"></span> <span class="watch__len">1:17</span>
-        </button>
       </div>
       <p class="flavor" data-flavor="kitchen"></p>
     </div>
@@ -188,11 +184,22 @@
 <!-- Alt şerit: anlatıcı satırı (oyundaki gibi, alınan eşya sayısına göre değişir) -->
 <div class="narrator" aria-live="polite"><p class="narrator__line" data-narrator></p></div>
 
-<!-- Gün 0 bölümü (oyunun ilk videosu). Kapatınca durur. -->
+<!-- Siteye girişte tanıtım filmi (16:9). Sessiz başlar (tarayıcı kuralı), "Ses" ile açılır, "Geç" ile kapanır. -->
+<dialog class="film" data-film aria-label="Hold the Hatch trailer">
+  <video class="film__video" muted playsinline preload="auto" data-film-video
+    src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/03cc3302-d67a-4e76-bf0d-9f40285d4d18.mp4"></video>
+  <button type="button" class="film__sound" data-film-sound>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg>
+    <span data-i18n="sound"></span>
+  </button>
+  <button type="button" class="skip" data-film-skip><span data-i18n="skip"></span> <span aria-hidden="true">&rsaquo;</span></button>
+</dialog>
+
+<!-- Gün 0 bölümü: "Sığınağa in"e basınca açılır, bitince (ya da Geç) iki yığın gelir. -->
 <dialog class="player" data-player aria-label="Day 0: The last minutes">
-  <button type="button" class="player__close" data-player-close aria-label="Close">&times;</button>
+  <button type="button" class="skip" data-player-skip><span data-i18n="skip"></span> <span aria-hidden="true">&rsaquo;</span></button>
   <!-- Higgsfield CloudFront: r2.dev bazı internet bağlantılarında (ör. Türkiye'de bazı operatörler) açılmıyor. -->
-  <video class="player__video" controls playsinline preload="none" data-player-video
+  <video class="player__video" controls playsinline preload="metadata" data-player-video
     src="https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/76854aee-9766-4d1c-9471-967e40d0f065.mp4">
     <track kind="subtitles" srclang="en" label="English" src="assets/subs/d00_en.vtt">
     <track kind="subtitles" srclang="tr" label="Türkçe" src="assets/subs/d00_tr.vtt">

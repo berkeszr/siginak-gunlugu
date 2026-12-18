@@ -34,8 +34,65 @@
     });
     $$('[data-sc-pan]').forEach(function (el) { el.removeAttribute('data-sc-pan'); });
     $$('[data-sc-parallax]').forEach(function (el) { el.removeAttribute('data-sc-parallax'); });
+    $$('[data-sc-reveal]').forEach(function (el) { el.removeAttribute('data-sc-reveal'); el.removeAttribute('data-sc-reveal-at'); });
+    buildPager();
   }
   document.documentElement.classList.toggle('is-narrow', narrow);
+
+  // Telefonda odalar yan yana: sağa/sola kaydırınca oda değişir, üstte oda sekmeleri.
+  var pager = null, pagerTabs = [];
+  function buildPager() {
+    var main = $('main');
+    var tabs = document.createElement('nav');
+    tabs.className = 'pager__tabs'; tabs.setAttribute('aria-label', 'Rooms');
+    pager = document.createElement('div');
+    pager.className = 'pager'; pager.setAttribute('data-pager', '');
+    [['kitchen', '#kitchen'], ['bathroom', '#bathroom'], ['living', '#living'], ['defne', '#defne'], ['garage', '#garage'], ['shed', '.shed']].forEach(function (x, i) {
+      var el = $(x[1]); if (!el) return;
+      var slide = document.createElement('div');
+      slide.className = 'pager__slide'; slide.dataset.slide = x[0];
+      slide.appendChild(el);
+      pager.appendChild(slide);
+      var b = document.createElement('button');
+      b.type = 'button'; b.dataset.go = i; b.dataset.roomTab = x[0];
+      b.addEventListener('click', function () { goSlide(i); });
+      tabs.appendChild(b);
+      pagerTabs.push(b);
+    });
+    var hall = $('#hall'); if (hall) hall.remove();
+    main.insertBefore(pager, main.firstChild);
+    main.insertBefore(tabs, pager);
+    var raf = 0;
+    pager.addEventListener('scroll', function () {
+      if (raf) return;
+      raf = requestAnimationFrame(function () { raf = 0; markSlide(); });
+    }, { passive: true });
+    markSlide();
+  }
+  function curSlide() { return pager ? Math.round(pager.scrollLeft / Math.max(1, pager.clientWidth)) : 0; }
+  function goSlide(i) {
+    if (!pager) return;
+    pager.scrollTo({ left: i * pager.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  function markSlide() {
+    var k = curSlide();
+    pagerTabs.forEach(function (b, i) {
+      var on = i === k;
+      b.classList.toggle('is-here', on);
+      b.setAttribute('aria-current', on ? 'true' : 'false');
+      if (on && b.scrollIntoView && b.parentNode.scrollWidth > b.parentNode.clientWidth) {
+        var p = b.parentNode, x = b.offsetLeft - (p.clientWidth - b.offsetWidth) / 2;
+        p.scrollTo({ left: Math.max(0, x), behavior: 'smooth' });
+      }
+    });
+    if (k > 0) document.documentElement.classList.add('has-swiped');
+  }
+  function goRoom(id) {
+    if (!pager) { var el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return; }
+    var i = pagerTabs.findIndex(function (b) { return b.dataset.roomTab === id; });
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+    if (i >= 0) goSlide(i);
+  }
 
   // ------------------------------------------------------------ dil
   var STR = {
@@ -60,7 +117,7 @@
       battery: '3 nights of battery inside',
       carrySr: function (n) { return 'Carrying ' + n + ' of ' + LIMIT; },
       take: 'Carry', putBack: 'Put back',
-      watch: 'Watch Day 0 first',
+      skip: 'Skip', sound: 'Sound on', swipe: 'Swipe for the other rooms',
       lastRun: 'One last run', piles: 'Two piles were left on the table. Time for only one.',
       yourGame: function (d) { return 'Your game · Day ' + d; }
     },
@@ -85,7 +142,7 @@
       battery: 'içinde 3 gecelik pil',
       carrySr: function (n) { return LIMIT + ' eşyadan ' + n + ' tanesi taşınıyor'; },
       take: 'Taşı', putBack: 'Geri bırak',
-      watch: 'Önce Gün 0\u2019ı izle',
+      skip: 'Geç', sound: 'Sesi aç', swipe: 'Diğer odalar için yana kaydır',
       lastRun: 'Kapağa son koşu', piles: 'Masada iki yığın kalmıştı. Yalnızca birine vakit vardı.',
       yourGame: function (d) { return 'Oyunun · Gün ' + d; }
     }
@@ -196,6 +253,11 @@
       p.querySelector('.flavor__text').textContent = r.flavor[lang];
     });
     $$('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false'); });
+    pagerTabs.forEach(function (b) {
+      var id = b.dataset.roomTab;
+      var r = G.rooms.filter(function (x) { return x.id === id; })[0];
+      b.textContent = id === 'shed' ? t('hatch') : r.name[lang];
+    });
     renderTags();
     if (state.closed) renderBunker(false);
     if (!$('.lastrun').hidden) renderPiles();
@@ -223,24 +285,70 @@
   addLoop('[data-scene="kitchen"]', MEDIA.kitchenFog);
   addLoop('[data-scene="garage"]', MEDIA.garageFog);
 
-  // ------------------------------------------------------------ Gün 0 videosu
-  var player = $('[data-player]'), pv = $('[data-player-video]');
-  if (player && player.showModal) {
-    // Altyazı: sayfanın dilindeki iz açık, diğeri kapalı (iPhone tam ekranında da görünür).
-    var subs = function () {
-      var tt = pv.textTracks || [];
-      for (var i = 0; i < tt.length; i++) tt[i].mode = tt[i].language === lang ? 'showing' : 'disabled';
-    };
-    $('[data-watch]').addEventListener('click', function () {
-      player.showModal();
-      subs();
-      var p = pv.play(); if (p && p.catch) p.catch(function () {});
+  // ------------------------------------------------------------ videolar: tanıtım filmi ve Gün 0
+  // Tanıtım filmi: siteye girişte (oturum başına bir kez) sessiz başlar; Ses / Geç düğmeleri.
+  // Son 5 sn'deki QR'lı kapanış kartı sitede gereksiz, 55. sn'de kapanır.
+  var FILM_END = 55.0;
+  var film = $('[data-film]'), fv = $('[data-film-video]');
+  var filmDone = false;
+  function closeFilm() {
+    if (!film || filmDone) return;
+    filmDone = true;
+    fv.pause();
+    if (film.open) film.close();
+    // Kapandıktan sonra indirmeye devam etmesin (telefonda veri)
+    fv.removeAttribute('src'); try { fv.load(); } catch (e) {}
+  }
+  function openFilm() {
+    if (!film || !film.showModal) return;
+    var seen = null;
+    try { seen = sessionStorage.getItem('hth_film'); sessionStorage.setItem('hth_film', '1'); } catch (e) {}
+    if (seen) return;
+    film.showModal();
+    fv.muted = true;
+    var p = fv.play(); if (p && p.catch) p.catch(function () { film.classList.add('needs-tap'); });
+  }
+  if (film) {
+    $('[data-film-skip]').addEventListener('click', closeFilm);
+    $('[data-film-sound]').addEventListener('click', function () {
+      fv.muted = false; film.classList.add('has-sound'); film.classList.remove('needs-tap');
+      var p = fv.play(); if (p && p.catch) p.catch(function () {});
     });
-    var stop = function () { pv.pause(); };
-    $('[data-player-close]').addEventListener('click', function () { player.close(); });
-    player.addEventListener('close', stop);
-    player.addEventListener('click', function (e) { if (e.target === player) player.close(); });
-  } else if ($('[data-watch]')) $('[data-watch]').hidden = true;
+    fv.addEventListener('click', function () { if (fv.paused) { film.classList.remove('needs-tap'); fv.play(); } });
+    fv.addEventListener('ended', closeFilm);
+    fv.addEventListener('timeupdate', function () { if (fv.currentTime >= FILM_END) closeFilm(); });
+    fv.addEventListener('error', closeFilm);
+    film.addEventListener('cancel', function (e) { e.preventDefault(); closeFilm(); });
+  }
+
+  // Gün 0 bölümü: "Sığınağa in" deyince açılır. Videonun sonundaki "A mı B mi, yorumlara yaz" kapanışı
+  // (sosyal medya sürümü) sitede kesilir; video bitince ya da Geç'e basınca iki yığın gelir.
+  var D0_END = 69.2;
+  var player = $('[data-player]'), pv = $('[data-player-video]'), day0Then = null;
+  function subs() {
+    var tt = pv.textTracks || [];
+    for (var i = 0; i < tt.length; i++) tt[i].mode = tt[i].language === lang ? 'showing' : 'disabled';
+  }
+  function endDay0() {
+    var then = day0Then; day0Then = null;
+    pv.pause();
+    if (player.open) player.close();
+    if (then) then();
+  }
+  function playDay0(then) {
+    if (!player || !player.showModal) { then(); return; }
+    day0Then = then;
+    player.showModal();
+    subs();
+    try { pv.currentTime = 0; } catch (e) {}
+    var p = pv.play(); if (p && p.catch) p.catch(function () {});
+  }
+  if (player) {
+    $('[data-player-skip]').addEventListener('click', endDay0);
+    pv.addEventListener('ended', endDay0);
+    pv.addEventListener('timeupdate', function () { if (day0Then && pv.currentTime >= D0_END) endDay0(); });
+    player.addEventListener('cancel', function (e) { e.preventDefault(); endDay0(); });
+  }
 
   // ------------------------------------------------------------ kapak
   var dlg = $('[data-confirm]');
@@ -250,10 +358,10 @@
     if (left > 0 && dlg && dlg.showModal) {
       $('[data-confirm-body]').textContent = t('confirmBody')(left);
       dlg.showModal();
-    } else showPiles();
+    } else playDay0(showPiles);
   });
   if (dlg) {
-    $('[data-confirm-yes]').addEventListener('click', function () { dlg.close(); showPiles(); });
+    $('[data-confirm-yes]').addEventListener('click', function () { dlg.close(); playDay0(showPiles); });
     $('[data-confirm-no]').addEventListener('click', function () { dlg.close(); });
   }
 
@@ -383,7 +491,7 @@
     $('.narrator').classList.remove('is-gone');
     renderTags();
     updateContinue();
-    document.getElementById('kitchen').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    goRoom('kitchen');
   });
 
   // ------------------------------------------------------------ menüde hangi oda
@@ -417,4 +525,13 @@
   shuffleRooms();
   applyLang();
   updateResume();
+  // Telefonda kaydırma ipucu (ilk kaydırmaya kadar)
+  if (pager) {
+    var hint = document.createElement('p');
+    hint.className = 'pager__hint'; hint.setAttribute('aria-hidden', 'true');
+    hint.innerHTML = '<span>&lsaquo;</span> <span data-i18n="swipe"></span> <span>&rsaquo;</span>';
+    hint.querySelector('[data-i18n]').textContent = t('swipe');
+    pager.parentNode.insertBefore(hint, pager);
+  }
+  openFilm();
 })();

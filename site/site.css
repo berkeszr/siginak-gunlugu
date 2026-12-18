@@ -316,8 +316,39 @@ body.is-dark .shed { opacity: 0.25; transition: opacity 600ms; }
 .player[open] { display: grid; }
 .player::backdrop { background: rgb(0 0 0 / 0.88); }
 .player__video { height: min(92svh, 177.78vw); aspect-ratio: 9 / 16; max-width: 100vw; background: #000; border-radius: 10px; }
-.player__close { position: fixed; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 30px; line-height: 1; color: var(--paper); background: rgb(14 13 12 / 0.8); border: 2px solid #4a4741; border-radius: 50%; cursor: pointer; z-index: 2; }
 @media (min-width: 761px) { .act--kitchen .intro .watch { grid-column: 1; margin-top: var(--sc-3); justify-self: start; } }
 
 /* Gün 0 videosunun altyazısı */
 .player__video::cue { color: #fff; background: rgb(0 0 0 / 0.62); font-family: var(--sc-font-text); font-weight: 700; font-size: 1.05rem; line-height: 1.3; }
+
+/* Geç düğmesi (tüm videolar) */
+.skip { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; font: 700 1rem/1 var(--sc-font-text); color: var(--ink); background: var(--sc-accent); border: 2px solid #121110; border-radius: 999px; box-shadow: 2px 3px 0 #0b0a09; cursor: pointer; }
+.skip span[aria-hidden] { font-size: 1.4rem; line-height: 0.7; }
+
+/* Tanıtım filmi: tam ekran, 16:9 ortalı */
+.film { padding: 0; border: 0; background: #000; max-width: none; max-height: none; width: 100vw; height: 100svh; display: none; place-items: center; }
+.film[open] { display: grid; }
+.film::backdrop { background: #000; }
+.film__video { width: 100vw; max-height: 100svh; aspect-ratio: 16 / 9; background: #000; }
+.film__sound { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; font: 700 1rem/1 var(--sc-font-text); color: var(--paper); background: rgb(14 13 12 / 0.82); border: 2px solid #4a4741; border-radius: 999px; cursor: pointer; }
+.film__sound svg { width: 22px; height: 22px; }
+.film.has-sound .film__sound { display: none; }
+
+/* Telefon: odalar yatay kaydırılır */
+@media (max-width: 760px) {
+  html.is-narrow main { padding-bottom: 0; }
+  .pager__tabs { position: sticky; top: var(--bar); z-index: 4; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px var(--sc-3); background: var(--sc-canvas); border-bottom: 1px solid rgb(237 230 214 / 0.08); }
+  .pager__tabs::-webkit-scrollbar { display: none; }
+  .pager__tabs button { flex: none; min-height: 34px; padding: 0 12px; font: 600 0.8rem/1 var(--sc-font-text); color: var(--sc-ink-soft); background: transparent; border: 1px solid rgb(237 230 214 / 0.2); border-radius: 999px; cursor: pointer; }
+  .pager__tabs button.is-here { color: var(--sc-accent-ink); background: var(--sc-accent); border-color: var(--sc-accent); }
+  .pager__hint { position: fixed; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 6; margin: 0; padding: 7px 14px; white-space: nowrap; pointer-events: none; font: 700 0.8rem/1.2 var(--sc-font-text); color: var(--sc-accent-ink); background: var(--sc-accent); border-radius: 999px; box-shadow: 2px 3px 0 #0b0a09; transition: opacity 400ms; animation: hintNudge 1.6s ease-in-out 3; }
+  html.has-swiped .pager__hint, body.is-dark .pager__hint { opacity: 0; }
+  @keyframes hintNudge { 50% { transform: translateX(calc(-50% - 8px)); } }
+  .pager { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; height: calc(100svh - var(--bar) - 51px); }
+  .pager::-webkit-scrollbar { display: none; }
+  .pager__slide { flex: 0 0 100%; width: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; padding-bottom: 76px; box-sizing: border-box; }
+  .pager__slide > .act, .pager__slide > .sc-section { padding-block: 0; }
+  .pager__slide .flavor { margin-top: var(--sc-3); }
+  html.is-narrow #shed { padding-block: 0; }
+  .film__video { width: 100vw; }
+}
