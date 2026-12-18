@@ -68,6 +68,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final vc = VideoPlayerController.networkUrl(Uri.parse(url));
     _vc = vc;
     vc.addListener(_tick);
+    // Adres hiç yanıt vermezse sonsuza kadar "yükleniyor"da kalmasın.
+    Future.delayed(const Duration(seconds: 20), () {
+      if (mounted && identical(_vc, vc) && !vc.value.isInitialized && !_failed) {
+        setState(() { _failed = true; _errorText = lang.pick('Zaman aşımı: video adresine ulaşılamadı.', 'Timed out: could not reach the video address.'); });
+      }
+    });
     vc.initialize().then((_) {
       if (mounted) {
         setState(() {});
