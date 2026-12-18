@@ -294,10 +294,10 @@ def s_hook(t):
     img = bleed(fr, yc=0.47, zoom=1.0 + 0.05 * (t - 2.95))
     img = cv2.convertScaleAbs(img, alpha=0.42)
     s2 = typed('This one asks you to', t, 3.3, 24)
-    if s2: ctext(img, s2, 'SpecialElite-Regular.ttf', 66, PAPER_RGB, 960, 410)
+    if s2: ctext(img, s2, 'SpecialElite-Regular.ttf', 66, PAPER_RGB, 960, 640)
     if t > 4.72:
         k = ease((t - 4.72) / 0.22)
-        ctext(img, 'DECIDE.', 'SpecialElite-Regular.ttf', 220, ACCENT_RGB, 960, 590, k, scale=1.25 - 0.25 * k)
+        ctext(img, 'DECIDE.', 'SpecialElite-Regular.ttf', 220, ACCENT_RGB, 960, 805, k, scale=1.25 - 0.25 * k)
     fo = ramp(t, 5.85, 6.2)
     if fo > 0: img = cv2.convertScaleAbs(img, alpha=1 - fo)
     return img
@@ -313,7 +313,7 @@ def lower_tag(img, t, t0, s1, s2=None):
 def s_day0(t):
     # 6.2 -> 12.4
     if t < 9.0:
-        img = bleed(frame_of('d00_ep', 28.2 + (t - 6.2)), yc=0.30, zoom=1.0 + 0.04 * (t - 6.2))
+        img = bleed(frame_of('d00_ep', 28.2 + (t - 6.2)), yc=0.34, zoom=1.0 + 0.04 * (t - 6.2))
     elif t < 10.7:
         img = bleed(frame_of('d00_ep', 47.0 + (t - 9.0)), yc=0.26, zoom=1.03)
     else:
@@ -351,7 +351,7 @@ def s_site(t):
         prev = shot(SITE_SEQ[cur - 1][1])
         scr = cv2.addWeighted(scr, (t - a) / 0.18, prev, 1 - (t - a) / 0.18, 0)
     ent = ease((t - 12.4) / 0.6)
-    ox, oy, sc = phone(img, scr, 1330, 540, 880, 1.0, dy=(1 - ent) * 700)
+    ox, oy, sc = phone(img, scr, 1330, 505, 860, 1.0, dy=(1 - ent) * 700)
     for (a2, nm2, tp2, tt2) in SITE_SEQ:
         if tp2: tap(img, ox + tp2[0] * sc * 2 / 2, oy + tp2[1] * sc, t, tt2)
     fo = ramp(t, 19.75, 20.0)
@@ -361,7 +361,7 @@ def s_site(t):
 def s_hatch(t):
     # 20.0 -> 26.5
     if t < 22.6:
-        img = bleed(frame_of('d00_ep', 37.0 + (t - 20.0)), yc=0.55, zoom=1.0 + 0.06 * (t - 20.0))
+        img = bleed(frame_of('d00_ep', 37.0 + (t - 20.0)), yc=0.47, zoom=1.0 + 0.06 * (t - 20.0))
     else:
         img = bleed(frame_of('d01_ep_A_day1only', 62.0 + (t - 22.6)), yc=0.22, zoom=1.0 + 0.05 * (t - 22.6))
     fi = 1 - ramp(t, 20.0, 20.3)
@@ -393,22 +393,22 @@ def s_merge(t):
     ef = frame_of(epi_name, epi_t)
     img = blurbg(ef, 0.28)
     ent = ease((t - 27.4) / 0.6)
-    ph = 820; pw = int(ph * 9 / 16)
-    lx = 600 - pw / 2 - (1 - ent) * 500; ty = 150
+    ph = 760; pw = int(ph * 9 / 16)
+    lx = 600 - pw / 2 - (1 - ent) * 500; ty = 140
     panel(img, ef, int(lx), ty, pw, ph, alpha=ent)
     if t >= swap and t - swap < 0.12:
         img = cv2.addWeighted(img, 0.7, np.full_like(img, 235), 0.3, 0)
-    label(img, 'AI EPISODE' if t < swap else 'WHAT HAPPENED', 600, 104, ent)
+    label(img, 'AI EPISODE' if t < swap else 'WHAT HAPPENED', 600, 96, ent)
     scr = shot('g07') if t < swap else shot('g09')
     if abs(t - swap) < 0.15 and t >= swap:
         scr = cv2.addWeighted(shot('g09'), (t - swap) / 0.15, shot('g07'), 1 - (t - swap) / 0.15, 0)
-    ox, oy, sc = phone(img, scr, 1320, 150 + ph / 2, ph, ent, dy=(1 - ent) * 600)
-    label(img, 'YOUR CHOICE' if t < swap else 'IT COUNTS', 1320, 104, ent, PAPER_RGB)
+    ox, oy, sc = phone(img, scr, 1320, ty + ph / 2, ph, ent, dy=(1 - ent) * 600)
+    label(img, 'YOUR CHOICE' if t < swap else 'IT COUNTS', 1320, 96, ent, PAPER_RGB)
     tap(img, ox + 208 * sc, oy + 556 * sc, t, 31.55, 60)
     # connector
     a = ease((t - 28.4) / 0.5)
     if a > 0:
-        x0, x1, yc = 600 + pw / 2 + 40, 1320 - pw / 2 - 54, 150 + ph / 2
+        x0, x1, yc = 600 + pw / 2 + 40, 1320 - pw / 2 - 54, ty + ph / 2
         ov = img.copy()
         n = 9; off = (t * 120) % ((x1 - x0) / n)
         for i in range(n + 1):
@@ -445,7 +445,7 @@ def s_trip(t):
     return img
 
 MONT = [('d07_ep', 2.0, 0.30), ('d14_ep', 0.4, 0.42), ('d15_ep', 8.4, 0.36), ('d01_ep_A_day1only', 8.4, 0.40),
-        ('d16_ep', 19.4, 0.35), ('d00_ep', 47.4, 0.24), ('d05_ep_A', 8.8, 0.30), ('d03_ep_A', 20.0, 0.30),
+        ('d16_ep', 19.4, 0.35), ('d00_ep', 47.4, 0.24), ('d07_ep', 14.0, 0.30), ('d03_ep_A', 20.0, 0.30),
         ('d18_ep', 3.5, 0.40), ('d03_ep_A', 0.4, 0.45), ('d12_ep', 16.0, 0.30), ('d09_ep', 13.8, 0.33),
         ('d15_ep', 26.4, 0.38), ('d20_ep_A', 5.0, 0.42)]
 
@@ -521,7 +521,7 @@ def s_end(t):
     a = ease((t - 55.0) / 0.4)
     ctext(img, 'PLAY NOW', 'Inter-800.ttf', 34, ACCENT_RGB, 190, 330, a, track=8, anchor='l')
     ctext(img, 'Hold the Hatch', 'SpecialElite-Regular.ttf', 110, PAPER_RGB, 186, 430, a, anchor='l')
-    ctext(img, 'In your browser, on any phone.', 'Inter-400.ttf', 40, SOFT_RGB, 190, 530, a, anchor='l')
+    ctext(img, 'In your browser. On your phone.', 'Inter-400.ttf', 40, SOFT_RGB, 190, 530, a, anchor='l')
     ctext(img, 'berkeszr.github.io/siginak-gunlugu', 'SpecialElite-Regular.ttf', 50, ACCENT_RGB, 190, 615, ramp(t, 55.3, 55.7), anchor='l')
     q = qr_img(); qx, qy = 1360, 230
     k = ramp(t, 55.2, 55.6)
