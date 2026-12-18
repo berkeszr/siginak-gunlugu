@@ -25,6 +25,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  var pager = null, pagerTabs = [];
   // Telefonda sabitlenen ve yana kayan bölümler sıradan akışa döner: sahne üstte, eşyalar altında liste.
   if (narrow) {
     $$('[data-sc-act="pin"],[data-sc-act="pan"]').forEach(function (el) {
@@ -40,7 +41,6 @@
   document.documentElement.classList.toggle('is-narrow', narrow);
 
   // Telefonda odalar yan yana: sağa/sola kaydırınca oda değişir, üstte oda sekmeleri.
-  var pager = null, pagerTabs = [];
   function buildPager() {
     var main = $('main');
     var tabs = document.createElement('nav');
