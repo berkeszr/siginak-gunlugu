@@ -330,7 +330,7 @@ body.is-dark .shed { opacity: 0.25; transition: opacity 600ms; }
 .film[open] { display: grid; }
 .film::backdrop { background: #000; }
 .film__video { width: 100vw; max-height: 100svh; aspect-ratio: 16 / 9; background: #000; }
-.film__sound { position: fixed; left: 50%; bottom: max(28px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; font: 700 1rem/1 var(--sc-font-text); color: var(--paper); background: rgb(14 13 12 / 0.82); border: 2px solid #4a4741; border-radius: 999px; cursor: pointer; }
+.film__sound { position: fixed; left: 12px; top: max(12px, env(safe-area-inset-top)); z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; font: 700 1rem/1 var(--sc-font-text); color: var(--paper); background: rgb(14 13 12 / 0.82); border: 2px solid #4a4741; border-radius: 999px; cursor: pointer; }
 .film__sound svg { width: 22px; height: 22px; }
 .film.has-sound .film__sound { display: none; }
 
