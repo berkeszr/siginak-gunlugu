@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
 import '../content.dart';
 import '../i18n.dart';
 import '../main.dart';
 import '../models.dart';
 import '../srt.dart';
+import '../video_backend.dart';
 import '../widgets/choice_cards.dart';
 import '../widgets/common.dart';
 
@@ -43,12 +43,11 @@ class PlayerScreen extends StatefulWidget {
 
 class _PlayerScreenState extends State<PlayerScreen> {
   EpisodeMedia get _media => widget.media;
-  VideoPlayerController? _vc;
+  VideoBackend? _vb;
   Map<String, List<Cue>> _subs = {'tr': [], 'en': []};
-  bool _subsOn = true, _finished = false, _failed = false;
+  bool _subsOn = true, _finished = false, _failed = false, _started = false;
   /// Hatanın kısa açıklaması (ekranda küçük yazıyla gösterilir, sorun bildirmek için).
   String? _errorText;
-  String? _ignoredError;
 
   @override
   void initState() {
@@ -65,45 +64,38 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _failed = true;
       return;
     }
-    final vc = VideoPlayerController.networkUrl(Uri.parse(url));
-    _vc = vc;
-    vc.addListener(_tick);
-    vc.initialize().then((_) {
-      if (mounted) {
-        setState(() {});
-        vc.play();
+    final vb = VideoBackend.create(url);
+    _vb = vb;
+    vb.addListener(_tick);
+    // Adres hiç yanıt vermezse sonsuza kadar "yükleniyor"da kalmasın (dokunuş bekleyen video hariç).
+    Future.delayed(const Duration(seconds: 20), () {
+      if (mounted && identical(_vb, vb) && !vb.ready && !vb.needsTap && !_failed) {
+        setState(() { _failed = true; _errorText = lang.pick('Zaman aşımı: video adresine ulaşılamadı.', 'Timed out: could not reach the video address.'); });
       }
-    }).catchError((Object e) {
-      if (mounted) setState(() { _failed = true; _errorText ??= '$e'; });
     });
   }
 
   /// Hata ekranındaki "Tekrar dene": oynatıcıyı baştan kurar.
   void _retry() {
-    _vc?.removeListener(_tick);
-    _vc?.dispose();
+    _vb?.removeListener(_tick);
+    _vb?.dispose();
     setState(() {
-      _vc = null;
+      _vb = null;
       _failed = false;
       _errorText = null;
-      _ignoredError = null;
+      _started = false;
     });
     _load();
   }
 
   void _tick() {
-    final v = _vc!.value;
-    if (v.hasError && v.errorDescription != _ignoredError && !_failed) {
-      final d = v.errorDescription ?? '';
-      // Oynatma izni yok (otomatik oynatma engeli): video yüklü, duraklatılmış görünür, dokununca başlar.
-      if (v.isInitialized && d.contains('NotAllowed')) {
-        setState(() => _ignoredError = d);
-        return;
-      }
-      setState(() { _failed = true; _errorText = d; });
+    final vb = _vb!;
+    if (vb.error != null && !_failed) {
+      setState(() { _failed = true; _errorText = vb.error; });
       return;
     }
-    if (!_finished && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration - const Duration(milliseconds: 300)) {
+    if (vb.playing) _started = true;
+    if (!_finished && vb.ready && vb.ended) {
       setState(() => _finished = true);
     } else {
       setState(() {});
@@ -111,47 +103,65 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _togglePlay() {
-    final vc = _vc;
-    if (vc == null || !vc.value.isInitialized || _finished) return;
-    vc.value.isPlaying ? vc.pause() : vc.play();
+    final vb = _vb;
+    if (vb == null || _finished) return;
+    vb.playing ? vb.pause() : vb.play();
   }
 
   @override
   void dispose() {
-    _vc?.removeListener(_tick);
-    _vc?.dispose();
+    _vb?.removeListener(_tick);
+    _vb?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final v = _vc?.value;
-    final ready = v?.isInitialized ?? false;
-    final cue = _subsOn && ready && !_finished ? cueAt(_subs[lang.value] ?? const [], v!.position) : null;
-    final progress = ready && v!.duration.inMilliseconds > 0 ? v.position.inMilliseconds / v.duration.inMilliseconds : 0.0;
-    final paused = ready && !v!.isPlaying && !_finished;
+    final vb = _vb;
+    final ready = (vb?.ready ?? false) && !_failed;
+    // Web'de video öğesi baştan ekranda durur; kapak ilk oynatmaya kadar üstünde kalır.
+    final showView = vb != null && !_failed && (ready || vb.showBeforeReady);
+    final covered = !_started || !ready;
+    final cue = _subsOn && ready && !_finished ? cueAt(_subs[lang.value] ?? const [], vb!.position) : null;
+    final progress = ready && vb!.duration.inMilliseconds > 0 ? vb.position.inMilliseconds / vb.duration.inMilliseconds : 0.0;
+    final tapToStart = vb != null && !_failed && !_finished && vb.needsTap && !vb.playing;
+    final paused = ready && _started && !vb!.playing && !_finished;
     final size = MediaQuery.sizeOf(context);
 
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(fit: StackFit.expand, children: [
-        // Kapak (Hero) — video hazır olana kadar
-        if (!ready)
+        // Video
+        if (showView)
+          Center(child: AspectRatio(aspectRatio: ready ? vb.aspectRatio : 9 / 16, child: vb.view())),
+
+        // Kapak (Hero): video oynamaya başlayana kadar
+        if (covered)
           widget.heroTag == null
               ? _cover()
               : Hero(tag: widget.heroTag!, child: _cover()),
-        if (!ready) ColoredBox(color: Colors.black.withValues(alpha: 0.55)),
+        if (covered) ColoredBox(color: Colors.black.withValues(alpha: 0.55)),
 
-        // Video
-        if (ready)
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _togglePlay,
-            child: Center(child: AspectRatio(aspectRatio: v!.aspectRatio, child: VideoPlayer(_vc!))),
+        // Dokununca oynat/duraklat (platform görünümünün üstünde)
+        if (showView && !covered)
+          GestureDetector(behavior: HitTestBehavior.opaque, onTap: _togglePlay, child: const SizedBox.expand()),
+
+        // Tarayıcı otomatik başlatmaya izin vermedi: büyük "Oynat" düğmesi
+        if (tapToStart)
+          Center(
+            child: GestureDetector(
+              onTap: () => vb.play(),
+              child: Container(
+                width: 96,
+                height: 96,
+                decoration: BoxDecoration(color: Palette.ochre, shape: BoxShape.circle, boxShadow: const [BoxShadow(blurRadius: 16, color: Color(0x88000000))]),
+                child: Icon(Icons.play_arrow_rounded, size: 64, color: Palette.ink, semanticLabel: lang.pick('Oynat', 'Play')),
+              ),
+            ),
           ),
 
         // Yükleniyor / hata
-        if (!ready)
+        if (_failed || (covered && !tapToStart))
           Center(
             child: _failed
                 ? Padding(
