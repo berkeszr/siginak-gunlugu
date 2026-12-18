@@ -20,7 +20,7 @@ Toplam **68 video dosyası** (19 + 7 + 42), üretim olarak 19 bölüm + 42 klip.
 - Sonuç klibi seçimin **eylemini** gösterir, zarın sonucunu göstermez. Zar sonucu uygulamada sonuç kartında yazılı çıkar. Tek istisna Gün 20: konvoy görürse ya da görmezse ayrı klip.
 - Gün 2'den sonra Defne keşifte olabilir; Gün 3–4'te Defne'ye replik ya da kare verilmedi.
 - Varyant günler önceki seçime göre açılır: Gün 3 (Gün 2 seçimi), 5 (Gün 1), 6 (radyo var/yok), 10 ve 13 (Emir içeride/dışarıda), 17 (Gün 15'te Hurdacıya yardım edildi mi), 20 (kurtarma bilgisi ≥ 4 mü).
-- Paywall Gün 3 sonunda; Gün 3'ün gece satırı "Jan'ın ateşi" uçurumu uygulamada yazılı.
+- Paywall Gün 2 sonunda (Gün 2 gecesinden sonra, Gün 3 başlamadan). Gün 2'nin gece satırı "kapağın üstünde küçük ayak sesleri" uçurumu (Gün 3'teki Emir'e bağlanır), Gün 3'ün gece satırı "Jan'ın ateşi" uçurumu uygulamada yazılı.
 
 **Kadro kontrolü (karar 13 Ara, seçenek 1):** Her bölümün ve klibin kadrosu var. Kadrodaki herkes hayattaysa ve sığınaktaysa video oynar. Biri ölmüş, ayrılmış ya da keşifteyse video atlanır ve oyuncu yazılı olayı oyun görseliyle görür. Ek maliyeti yok. Toplu karelerde Defne yalnızca kendi günlerinde (2, 9, 18) görünür; böylece video daha çok oyuncuda oynar.
 
@@ -355,7 +355,7 @@ Tahmini toplam **\~180–200 kredi**: \~190 görsel (\~95 kredi) ve 19 günün s
 | Ses, elevenlabs\_v4 çok sesli (gün başı bölüm + 2 klip, \~1.000 karakter) | 19 gün | 2.99 / \~690 karakter | \~85 |
 | Gün 1 klipleri + Gün 0 düzeltmesi | 1 parti | — | \~2–3 |
 
-**Üretim sırası:** Gün 0 düzeltmesi ve Gün 1 klipleri → Gün 2–3 (paywall öncesi, en çok izlenecek) → Gün 4–20 perde perde. Her perdede palet bir kademe koyulaşır (uygulamadaki `Gloom` ile uyumlu).
+**Üretim sırası:** Gün 0 düzeltmesi ve Gün 1 klipleri → Gün 2 (paywall öncesi, en çok izlenecek) → Gün 3 → Gün 4–20 perde perde. Her perdede palet bir kademe koyulaşır (uygulamadaki `Gloom` ile uyumlu).
 
 **Yeni sesler (ID seçilmedi):** Night Owl (radyo sesi), Junkman, Emir (çocuk), Murat, Tayfun, levyeli adam, iki sahte polis. Mevcut: Anlatıcı Grady, Kemal Miles, Selin Isla, Defne Daisy, Yabancı Gideon, Jan (Gün 0–1'deki ses).
 

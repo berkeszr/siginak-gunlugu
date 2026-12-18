@@ -761,7 +761,12 @@ class Game {
 
     // 8) sonlar
     _checkEnding(d);
-    // 3. gece bölüm sonu (paywall öncesi uçurum): gecenin son satırı
+    // 2. gece bölüm sonu (paywall öncesi uçurum, Gün 3'teki Emir'e bağlanır): gecenin son satırı
+    if (d == 2 && s.ending == null) {
+      say(const T('—', '—'));
+      say(const T('Gece yarısı kapağın üstünde küçük, hafif ayak sesleri. Biri durdu, uzun uzun dinledi. Sonra uzaklaştı.', 'At midnight, small light footsteps above the hatch. Someone stopped and listened for a long time. Then moved away.'));
+    }
+    // 3. gece uçurumu: Gün 4'teki Can'ın ateşine bağlanır
     if (d == 3 && s.ending == null && s.here('can') != null) {
       say(const T('—', '—'));
       say(const T('Gece yarısı Can uyandı. Alnı ateş gibiydi.', 'At midnight Jan woke up. His forehead was burning.'));
