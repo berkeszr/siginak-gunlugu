@@ -60,6 +60,7 @@
       battery: '3 nights of battery inside',
       carrySr: function (n) { return 'Carrying ' + n + ' of ' + LIMIT; },
       take: 'Carry', putBack: 'Put back',
+      watch: 'Watch Day 0 first',
       lastRun: 'One last run', piles: 'Two piles were left on the table. Time for only one.',
       yourGame: function (d) { return 'Your game · Day ' + d; }
     },
@@ -84,6 +85,7 @@
       battery: 'içinde 3 gecelik pil',
       carrySr: function (n) { return LIMIT + ' eşyadan ' + n + ' tanesi taşınıyor'; },
       take: 'Taşı', putBack: 'Geri bırak',
+      watch: 'Önce Gün 0\u2019ı izle',
       lastRun: 'Kapağa son koşu', piles: 'Masada iki yığın kalmıştı. Yalnızca birine vakit vardı.',
       yourGame: function (d) { return 'Oyunun · Gün ' + d; }
     }
@@ -217,6 +219,19 @@
   }
   addLoop('[data-scene="kitchen"]', MEDIA.kitchenFog);
   addLoop('[data-scene="garage"]', MEDIA.garageFog);
+
+  // ------------------------------------------------------------ Gün 0 videosu
+  var player = $('[data-player]'), pv = $('[data-player-video]');
+  if (player && player.showModal) {
+    $('[data-watch]').addEventListener('click', function () {
+      player.showModal();
+      var p = pv.play(); if (p && p.catch) p.catch(function () {});
+    });
+    var stop = function () { pv.pause(); };
+    $('[data-player-close]').addEventListener('click', function () { player.close(); });
+    player.addEventListener('close', stop);
+    player.addEventListener('click', function (e) { if (e.target === player) player.close(); });
+  } else if ($('[data-watch]')) $('[data-watch]').hidden = true;
 
   // ------------------------------------------------------------ kapak
   var dlg = $('[data-confirm]');

@@ -16,12 +16,19 @@ bool get videosEnabled => videoBaseUrl.isNotEmpty;
 /// Altyazısı olmayan klipler (Gün 0 ve Gün 1 açılışlarının SRT'si yok).
 const _noSubs = {'d00_ep', 'd01_ep_A', 'd01_ep_B'};
 
+/// R2 dışında duran klipler (tam adres). Gün 1 bölümleri baştaki Gün 0 özeti kesilmiş hâlleriyle
+/// Higgsfield CDN'inde (18 Ara): Gün 0 artık sitede ve Gün 0 ekranında izleniyor, Gün 1'de tekrar etmesin.
+const _overrides = <String, String>{
+  'd01_ep_A': 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/0300d9b0-f3b8-46e8-874c-f016bade27b2.mp4',
+  'd01_ep_B': 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/c4b3e4bb-86fb-4420-84c6-f7f0ec484d8c.mp4',
+};
+
 /// Klip id'sinden oynatıcı medyası.
 EpisodeMedia videoMedia(String id) {
   final base = videoBaseUrl.endsWith('/') ? videoBaseUrl.substring(0, videoBaseUrl.length - 1) : videoBaseUrl;
   final subs = !_noSubs.contains(id);
   return EpisodeMedia(
-    '$base/$id.mp4',
+    _overrides[id] ?? '$base/$id.mp4',
     subs ? 'asset:assets/subs/${id}_en.srt' : null,
     subs ? 'asset:assets/subs/${id}_tr.srt' : null,
   );

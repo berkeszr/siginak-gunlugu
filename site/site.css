@@ -307,3 +307,14 @@ body.is-dark .shed { opacity: 0.25; transition: opacity 600ms; }
   .act--kitchen .intro__how { grid-column: 2; margin: 0; }
   .act--kitchen .room { width: min(100vw, calc((100svh - var(--bar) - 310px) * 16 / 9)); }
 }
+
+/* Gün 0 videosu */
+.watch { display: inline-flex; align-items: center; gap: 8px; margin-top: var(--sc-4); min-height: 46px; padding: 0 18px 0 14px; font: 600 var(--sc-t-base)/1 var(--sc-font-text); color: var(--ink); background: var(--sc-accent); border: 2.5px solid var(--ink); border-radius: 12px; box-shadow: 3px 4px 0 #0b0a09; cursor: pointer; }
+.watch svg { width: 20px; height: 20px; }
+.watch__len { font-weight: 400; opacity: 0.7; }
+.player { padding: 0; border: 0; background: transparent; max-width: none; max-height: none; width: 100vw; height: 100svh; display: none; place-items: center; }
+.player[open] { display: grid; }
+.player::backdrop { background: rgb(0 0 0 / 0.88); }
+.player__video { height: min(92svh, 177.78vw); aspect-ratio: 9 / 16; max-width: 100vw; background: #000; border-radius: 10px; }
+.player__close { position: fixed; top: 12px; right: 12px; width: 48px; height: 48px; font-size: 30px; line-height: 1; color: var(--paper); background: rgb(14 13 12 / 0.8); border: 2px solid #4a4741; border-radius: 50%; cursor: pointer; z-index: 2; }
+@media (min-width: 761px) { .act--kitchen .intro .watch { grid-column: 1; margin-top: var(--sc-3); justify-self: start; } }
