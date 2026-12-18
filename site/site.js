@@ -314,7 +314,19 @@
       fv.muted = false; film.classList.add('has-sound'); film.classList.remove('needs-tap');
       var p = fv.play(); if (p && p.catch) p.catch(function () {});
     });
-    fv.addEventListener('click', function () { if (fv.paused) { film.classList.remove('needs-tap'); fv.play(); } });
+    // Durdur / başlat: düğme ya da videoya dokunmak
+    var toggleFilm = function () {
+      film.classList.remove('needs-tap');
+      if (fv.paused) { var p = fv.play(); if (p && p.catch) p.catch(function () {}); } else fv.pause();
+    };
+    var syncToggle = function () {
+      film.classList.toggle('is-paused', fv.paused);
+      $('[data-film-toggle]').setAttribute('aria-label', fv.paused ? (lang === 'tr' ? 'Oynat' : 'Play') : (lang === 'tr' ? 'Durdur' : 'Pause'));
+    };
+    $('[data-film-toggle]').addEventListener('click', toggleFilm);
+    fv.addEventListener('click', toggleFilm);
+    fv.addEventListener('play', syncToggle);
+    fv.addEventListener('pause', syncToggle);
     fv.addEventListener('ended', closeFilm);
     fv.addEventListener('timeupdate', function () { if (fv.currentTime >= FILM_END) closeFilm(); });
     fv.addEventListener('error', closeFilm);

@@ -352,3 +352,11 @@ body.is-dark .shed { opacity: 0.25; transition: opacity 600ms; }
   html.is-narrow #shed { padding-block: 0; }
   .film__video { width: 100vw; }
 }
+
+/* Tanıtım filmi: durdur / başlat */
+.film__toggle { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3; width: 60px; height: 60px; display: grid; place-items: center; color: var(--ink); background: var(--sc-accent); border: 2px solid #121110; border-radius: 50%; box-shadow: 2px 3px 0 #0b0a09; cursor: pointer; }
+.film__toggle svg { width: 28px; height: 28px; }
+.film__toggle .i-play, .film.is-paused .film__toggle .i-pause { display: none; }
+.film.is-paused .film__toggle .i-play { display: block; }
+.film.needs-tap .film__toggle .i-pause { display: none; }
+.film.needs-tap .film__toggle .i-play { display: block; }
