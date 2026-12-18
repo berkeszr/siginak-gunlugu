@@ -304,7 +304,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   color: Colors.black.withValues(alpha: 0.55),
                   shape: const CircleBorder(side: BorderSide(color: Color(0x66EDE6D6), width: 1.5)),
                   child: IconButton(
-                    tooltip: vb.playing ? lang.pick('Durdur', 'Pause') : lang.pick('Oynat', 'Play'),
+                    tooltip: vb!.playing ? lang.pick('Durdur', 'Pause') : lang.pick('Oynat', 'Play'),
                     iconSize: 30,
                     icon: Icon(vb.playing ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Palette.paper),
                     onPressed: _togglePlay,
