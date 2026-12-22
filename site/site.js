@@ -285,17 +285,59 @@
   addLoop('[data-scene="kitchen"]', MEDIA.kitchenFog);
   addLoop('[data-scene="garage"]', MEDIA.garageFog);
 
+  // ------------------------------------------------------------ müzik
+  // Oda ararken gergin bir döngü (tanıtım müziğinin ilk bölümü), kapakta tek vuruş. Film ve Gün 0 açıkken susar.
+  // Tercih oyunla ortak: Flutter aynı anahtarı okur. Tarayıcı kuralı gereği ilk dokunuşta başlar.
+  var CDN = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/';
+  var music = (function () {
+    var KEY = 'flutter.music_on', a = null, touched = false, on = true;
+    try { on = localStorage.getItem(KEY) !== 'false'; } catch (e) {}
+    var btn = $('[data-music]');
+    function busy() { return state.closed || document.hidden || !!document.querySelector('dialog.film[open], dialog.player[open]'); }
+    function sync() {
+      if (btn) {
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', lang === 'tr' ? (on ? 'Müziği kapat' : 'Müziği aç') : (on ? 'Music off' : 'Music on'));
+      }
+      if (!on || !touched || busy()) { if (a) a.pause(); return; }
+      if (!a) { a = new Audio(CDN + '6a91bc01-3bfe-4964-8291-aa5ce131a9cc.mp3'); a.loop = true; }
+      if (a.paused) { var p = a.play(); if (p && p.catch) p.catch(function () {}); }
+    }
+    if (btn) btn.addEventListener('click', function () {
+      on = !on; try { localStorage.setItem(KEY, on ? 'true' : 'false'); } catch (e) {}
+      sync();
+    });
+    document.addEventListener('click', function () { touched = true; setTimeout(sync, 0); });
+    document.addEventListener('visibilitychange', sync);
+    return {
+      sync: sync,
+      slam: function () { if (on) { var s = new Audio(CDN + '6f7ea31b-a45e-48be-9766-35d4d0e59314.mp3'); var p = s.play(); if (p && p.catch) p.catch(function () {}); } }
+    };
+  })();
+
   // ------------------------------------------------------------ videolar: tanıtım filmi ve Gün 0
   // Tanıtım filmi: siteye girişte (oturum başına bir kez) sessiz başlar; Ses / Geç düğmeleri.
   // Son 5 sn'deki QR'lı kapanış kartı sitede gereksiz, 55. sn'de kapanır.
   var FILM_END = 55.0;
   var film = $('[data-film]'), fv = $('[data-film-video]');
   var filmDone = false;
+  // Telefonda dik sürüm (altyazısı dile göre izden gelir), bilgisayarda yatay sürüm.
+  if (film && narrow) {
+    fv.src = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/@@DIK@@.mp4';
+    film.classList.add('film--tall');
+    ['en', 'tr'].forEach(function (l) {
+      var tr = document.createElement('track');
+      tr.kind = 'subtitles'; tr.srclang = l; tr.label = l === 'tr' ? 'Türkçe' : 'English'; tr.src = 'assets/subs/film_' + l + '.vtt';
+      fv.appendChild(tr);
+      tr.track.mode = l === lang ? 'showing' : 'disabled';
+    });
+  }
   function closeFilm() {
     if (!film || filmDone) return;
     filmDone = true;
     fv.pause();
     if (film.open) film.close();
+    music.sync();
     // Kapandıktan sonra indirmeye devam etmesin (telefonda veri)
     fv.removeAttribute('src'); try { fv.load(); } catch (e) {}
   }
@@ -345,12 +387,14 @@
     var then = day0Then; day0Then = null;
     pv.pause();
     if (player.open) player.close();
+    music.sync();
     if (then) then();
   }
   function playDay0(then) {
     if (!player || !player.showModal) { then(); return; }
     day0Then = then;
     player.showModal();
+    music.sync();
     subs();
     try { pv.currentTime = 0; } catch (e) {}
     var p = pv.play(); if (p && p.catch) p.catch(function () {});
@@ -410,6 +454,8 @@
 
   function closeHatch() {
     state.closed = true;
+    music.sync();
+    setTimeout(music.slam, reduced ? 0 : 200);
     syncTags();
     var shed = $('.shed');
     var finish = function () {
