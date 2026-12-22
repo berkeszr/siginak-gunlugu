@@ -323,7 +323,7 @@
   var filmDone = false;
   // Telefonda dik sürüm (altyazısı dile göre izden gelir), bilgisayarda yatay sürüm.
   if (film && narrow) {
-    fv.src = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/@@DIK@@.mp4';
+    fv.src = 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MKWlKq2OgzGML8qVa8g6hvIPSb/d13a0f59-c068-481c-bb6a-eb4398ae9e36.mp4';
     film.classList.add('film--tall');
     ['en', 'tr'].forEach(function (l) {
       var tr = document.createElement('track');

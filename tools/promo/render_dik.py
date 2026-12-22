@@ -199,7 +199,7 @@ def subs():
     def ts(x, c='.'): return '%02d:%02d:%06.3f' % (x // 3600, x % 3600 // 60, x % 60) if c == '.' else ('%02d:%02d:%06.3f' % (x // 3600, x % 3600 // 60, x % 60)).replace('.', ',')
     rows = SUBS[:len(EN)]
     for l, tx in (('tr', [r[2] for r in rows]), ('en', EN)):
-        open(R2 + 'film_%s.vtt' % l, 'w', encoding='utf-8').write('WEBVTT\n\n' + '\n'.join('%s --> %s\n%s\n' % (ts(r[0]), ts(r[1]), x) for r, x in zip(rows, tx)))
+        open(R2 + 'film_%s.vtt' % l, 'w', encoding='utf-8').write('WEBVTT\n\n' + '\n'.join('%s --> %s line:80%%\n%s\n' % (ts(r[0]), ts(r[1]), x) for r, x in zip(rows, tx)))
         open(R2 + 'film_%s.srt' % l, 'w', encoding='utf-8').write('\n'.join('%d\n%s --> %s\n%s\n' % (i + 1, ts(r[0], ','), ts(r[1], ','), x) for i, (r, x) in enumerate(zip(rows, tx))))
 
 if __name__ == '__main__':
