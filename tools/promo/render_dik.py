@@ -63,6 +63,9 @@ def v_day0(t):
     tag(img, t, 6.5, 'DAY 0', 'The last minutes')
     return fade(img, 1 - ramp(t, 6.2, 6.55))
 
+SITE_SEQ = [(12.40, 's02_kitchen', (70, 483), 13.55), (13.85, 's03_kitchen_picked', None, None), (15.00, 's_garage_picked', None, None),
+            (16.20, 's_living_picked', None, None), (17.40, 's10_shed', (195, 409), 17.95), (18.40, 's13_piles', (195, 336), 19.15)]
+
 def v_site(t):
     img = bg(frame_of('d00_ep', 56.0 + (t - 12.4) * 0.5), 0.33)
     for i, (a, s, c) in enumerate([(12.6, '5 rooms.', PAPER_RGB), (14.22, '10 things.', PAPER_RGB), (16.11, 'Your call.', ACCENT_RGB)]):
@@ -114,7 +117,7 @@ def v_merge(t):
 
 def v_trip(t):
     img = blank(); bh = 540; w = 1000
-    for i, (a, nm, st, cap, yc) in enumerate([(35.6, 'd02_ep', 6.6, 'Who eats?', 0.60), (37.32, 'd08_ep', 12.6, 'Who opens?', 0.35), (38.95, 'd07_ep', 8.6, 'Who goes out?', 0.50)]):
+    for i, (a, nm, st, cap, yc) in enumerate([(35.6, 'd02_ep', 6.6, 'Who eats?', 0.53), (37.32, 'd08_ep', 12.6, 'Who opens?', 0.35), (38.95, 'd07_ep', 8.6, 'Who goes out?', 0.50)]):
         if t < a - 0.05: continue
         k = ease((t - a) / 0.4); y = int(90 + i * (bh + 40)); x = int(40 + (1 - k) * (160 if i % 2 == 0 else -160))
         fr = band(frame_of(nm, st + t - a), w, bh, yc)
@@ -124,7 +127,7 @@ def v_trip(t):
     return img
 
 VM = [('d07_ep', 2.0), ('d14_ep', 0.4), ('d15_ep', 8.4), ('d01_ep_A_day1only', 8.4), ('d14_ep', 17.8), ('d00_ep', 47.4), ('d07_ep', 14.0),
-      ('d03_ep_A', 20.0), ('d04_ep', 0.6), ('d03_ep_A', 0.4), ('d12_ep', 14.0), ('d09_ep', 13.8), ('d15_ep', 26.4), ('d20_ep_A', 5.0)]
+      ('d03_ep_A', 20.0), ('d04_ep', 0.6), ('d03_ep_A', 0.4), ('d12_ep', 14.0), ('d15_ep', 33.0), ('d15_ep', 26.4), ('d20_ep_A', 5.0)]
 
 def v_numbers(t):
     dt = t - 40.5; cuts = []; acc = 0.0; d = 0.55
