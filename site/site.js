@@ -329,8 +329,14 @@
       var tr = document.createElement('track');
       tr.kind = 'subtitles'; tr.srclang = l; tr.label = l === 'tr' ? 'Türkçe' : 'English'; tr.src = 'assets/subs/film_' + l + '.vtt';
       fv.appendChild(tr);
-      tr.track.mode = l === lang ? 'showing' : 'disabled';
     });
+    fv.addEventListener('loadedmetadata', filmSubs);
+    fv.addEventListener('playing', filmSubs);
+  }
+  // Yalnızca sayfanın dilindeki altyazı (tarayıcı izleri yükleyince kendiliğinden ikisini de açabiliyor).
+  function filmSubs() {
+    var tt = fv.textTracks || [];
+    for (var i = 0; i < tt.length; i++) tt[i].mode = tt[i].language === lang ? 'showing' : 'disabled';
   }
   function closeFilm() {
     if (!film || filmDone) return;
@@ -347,6 +353,7 @@
     try { seen = sessionStorage.getItem('hth_film'); sessionStorage.setItem('hth_film', '1'); } catch (e) {}
     if (seen) return;
     film.showModal();
+    filmSubs();
     fv.muted = true;
     var p = fv.play(); if (p && p.catch) p.catch(function () { film.classList.add('needs-tap'); });
   }
@@ -535,7 +542,7 @@
   }
   function updateContinue() {
     var picks = state.taken.map(function (x) { return x.room + '.' + x.i; }).join(',');
-    var href = GAME_URL + '?lang=' + lang + (picks ? '&carry=' + picks : '') + (state.pack ? '&pack=' + state.pack : '');
+    var href = GAME_URL + '?lang=' + lang + '&carry=' + (picks || 'none') + (state.pack ? '&pack=' + state.pack : '');
     $('[data-continue]').setAttribute('href', href);
   }
   $('[data-again]').addEventListener('click', function () {
