@@ -250,7 +250,7 @@ class _Intro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
-      ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2.2, child: BdImage(Images.cover, placeholder: SeriesInfo.title.v))),
+      ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2.2, child: BdImage(Images.cover, placeholder: SeriesInfo.title.v, alignment: const Alignment(0, -0.6)))),
       const SizedBox(height: 16),
       Text(lang.up(lang.pick('Gün 0: Son dakikalar', 'Day 0: The last minutes')), style: TextStyles.title),
       const SizedBox(height: 12),
@@ -1413,7 +1413,7 @@ class _End extends StatelessWidget {
         PrimaryButton(lang.pick('Sonunu paylaş', 'Share your ending'), icon: Icons.ios_share, onPressed: () => ShareCardDialog.open(context, g, gameImage(e.good ? 'ending_good' : 'ending_quiet'))),
         const SizedBox(height: 10),
       ],
-      SecondaryButton(lang.pick('Yeni oyun', 'New game'), icon: Icons.restart_alt, onPressed: gameStore.newGame),
+      SecondaryButton(lang.pick('Yeni oyun', 'New game'), icon: Icons.restart_alt, onPressed: () => canOpenHouseRaid ? openHouseRaid(lang.value) : gameStore.newGame()),
       const SizedBox(height: 10),
       SecondaryButton(lang.pick('Ana ekran', 'Home'), icon: Icons.home_outlined, onPressed: () => Navigator.of(context).maybePop()),
     ]);
