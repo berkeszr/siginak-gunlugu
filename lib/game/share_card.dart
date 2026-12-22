@@ -109,8 +109,7 @@ class _Card extends StatelessWidget {
             width: 360,
             child: Stack(fit: StackFit.expand, children: [
               BdImage(image),
-              const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x66000000), Color(0x00000000), Color(0xFF1E1D1B)], stops: [0, 0.45, 1]))),
-              Positioned(top: 22, left: 0, right: 0, child: Text('Hold the Hatch', textAlign: TextAlign.center, style: TextStyles.display.copyWith(fontSize: 26))),
+              const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0x00000000), Color(0xFF1E1D1B)], stops: [0, 0.55, 1]))),
             ]),
           ),
           Expanded(
@@ -130,6 +129,8 @@ class _Card extends StatelessWidget {
                   Text(lang.pick('Zor mod', 'Hard mode'), style: TextStyles.body.copyWith(color: Palette.rust, fontWeight: FontWeight.w800)),
                 ],
                 const Spacer(),
+                Text('Hold the Hatch', style: TextStyles.display.copyWith(fontSize: 34)),
+                const SizedBox(height: 14),
                 Text(lang.pick('Sen ne yapardın?', 'What would you do?'), style: TextStyles.title.copyWith(fontSize: 20)),
                 const SizedBox(height: 6),
                 Text(_site, style: TextStyles.body.copyWith(fontSize: 14, color: Palette.ochre, fontWeight: FontWeight.w700)),
