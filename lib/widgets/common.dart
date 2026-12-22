@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../i18n.dart';
+import '../music.dart';
 import '../theme.dart';
 
 /// Hafif kâğıt grenü + beton gradyanı. Asset gerekmez.
@@ -270,6 +271,20 @@ class SecondaryButton extends StatelessWidget {
 }
 
 /// Köşedeki TR/EN düğmesi (48 px dokunma alanı).
+/// Arka plan müziğini aç/kapa.
+class MusicToggle extends StatelessWidget {
+  const MusicToggle({super.key});
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: music,
+        builder: (_, __) => IconButton(
+          icon: Icon(music.on ? Icons.music_note : Icons.music_off_outlined),
+          tooltip: music.on ? lang.pick('Müziği kapat', 'Music off') : lang.pick('Müziği aç', 'Music on'),
+          onPressed: music.toggle,
+        ),
+      );
+}
+
 class LangToggle extends StatelessWidget {
   const LangToggle({super.key});
   @override

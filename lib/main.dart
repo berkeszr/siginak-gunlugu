@@ -3,6 +3,7 @@ import 'web_nav.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'game_api.dart';
+import 'music.dart';
 import 'i18n.dart';
 import 'theme.dart';
 import 'screens/shell.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
   await gameStore.load();
   await premium.load();
   await progress.load();
+  await music.load();
   // Tanıtım sitesinden gelinirse: ?lang=en|tr, ?carry=oda.sıra,... (Gün 0'da seçilen eşyalar) ve ?pack=A|B (iki yığın)
   final q = Uri.base.queryParameters;
   if (q['lang'] == 'en' || q['lang'] == 'tr') lang.value = q['lang']!;
@@ -56,6 +58,7 @@ class BunkerApp extends StatelessWidget {
         title: lang.t('app_title'),
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
+        builder: (_, child) => Listener(onPointerUp: (_) => music.touch(), behavior: HitTestBehavior.translucent, child: child),
         // İlk açılışta tanıtım, sonra uygulama
         home: ListenableBuilder(listenable: premium, builder: (_, __) => premium.onboarded ? const AppShell() : const OnboardingScreen()),
       ),

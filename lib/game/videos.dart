@@ -173,3 +173,7 @@ String? resultVideo(Game g) {
   if (d == 20 && k == 'A') return g.s.ending != null ? '${p}A_seen' : '${p}A_unseen';
   return '$p$k';
 }
+
+/// İki sürümü olan günler; arşivde izlenen sürüm bilinmiyorsa A açılır.
+const _variantDays = {1, 3, 5, 6, 10, 13, 17, 20};
+String archiveEpisode(int day, String? watched) => watched ?? 'd${_dd(day)}_ep${_variantDays.contains(day) ? '_A' : ''}';

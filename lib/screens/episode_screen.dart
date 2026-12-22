@@ -3,6 +3,7 @@ import '../content.dart';
 import '../i18n.dart';
 import '../main.dart';
 import '../models.dart';
+import '../music.dart';
 import '../srt.dart';
 import '../video_backend.dart';
 import '../widgets/choice_cards.dart';
@@ -38,7 +39,9 @@ class PlayerScreen extends StatefulWidget {
   final WidgetBuilder decision;
   /// Geç'e basınca karar katmanı yerine oynatıcı doğrudan kapansın (oyundaki "Bölümü izle" düğmeleri).
   final bool skipCloses;
-  const PlayerScreen({super.key, required this.titleTr, required this.titleEn, required this.media, required this.decision, this.heroTag, this.coverUrl, this.skipCloses = false});
+  /// Video bitince karar katmanı göstermeden kapanır.
+  final bool autoClose;
+  const PlayerScreen({super.key, required this.titleTr, required this.titleEn, required this.media, required this.decision, this.heroTag, this.coverUrl, this.skipCloses = false, this.autoClose = false});
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
@@ -54,6 +57,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void initState() {
     super.initState();
+    music.hold();
     _load();
     Future.wait([loadSrt(_media.srtTr), loadSrt(_media.srtEn)])
         .then((r) {
@@ -118,6 +122,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (vb.playing) _started = true;
     if (!_finished && vb.ready && vb.ended) {
       setState(() => _finished = true);
+      if (widget.autoClose) Navigator.of(context).maybePop();
     } else {
       setState(() {});
     }
@@ -143,6 +148,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     lang.removeListener(_onLang);
     _vb?.removeListener(_tick);
     _vb?.dispose();
+    music.release();
     super.dispose();
   }
 

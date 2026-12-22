@@ -41,7 +41,7 @@ class GameHome extends StatelessWidget {
                   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55000000), Color(0x00000000), Color(0xCC2B2A27), Color(0xFF2B2A27)], stops: [0, 0.3, 0.75, 1]),
                 ),
               ),
-              Positioned(top: top + 4, right: 12, child: const LangToggle()),
+              Positioned(top: top + 4, right: 12, child: const Row(children: [MusicToggle(), LangToggle()])),
               Positioned(
                 left: 16,
                 right: 16,

@@ -11,6 +11,8 @@ class Progress extends ChangeNotifier {
   final Set<String> secrets = {};
   /// Hikâye olayı görülmüş günler. Video oynatıcı bağlanınca "Atla" düğmesi bunu kullanır.
   final Set<int> storySeen = {};
+  /// Gün → oyuncunun izlediği bölüm sürümü (Videolar sekmesindeki arşiv bunu açar).
+  final Map<int, String> watched = {};
   int finished = 0;
   SharedPreferences? _prefs;
   // Aynı oyunun sonunu iki kez saymamak için: tohum + gün.
@@ -21,11 +23,23 @@ class Progress extends ChangeNotifier {
     endings.addAll(_prefs!.getStringList('endings_seen') ?? const []);
     secrets.addAll(_prefs!.getStringList('secrets_seen') ?? const []);
     storySeen.addAll((_prefs!.getStringList('story_seen') ?? const []).map(int.parse));
+    for (final id in _prefs!.getStringList('episodes_watched') ?? const <String>[]) {
+      watched[int.parse(id.substring(1, 3))] = id;
+    }
     finished = _prefs!.getInt('games_finished') ?? 0;
     _countedGame = _prefs!.getString('last_counted_game');
   }
 
   bool get hardUnlocked => finished > 0;
+  /// Bölüm açıldı: arşivde o günün kilidi açılır. Sonuç klipleri sayılmaz.
+  void watch(String id) {
+    final d = int.tryParse(id.length > 6 ? id.substring(1, 3) : '');
+    if (d == null || !id.contains('_ep') && d != 0 || watched[d] == id) return;
+    watched[d] = id;
+    _prefs?.setStringList('episodes_watched', watched.values.toList());
+    notifyListeners();
+  }
+
   bool seenStory(int day) => storySeen.contains(day);
 
   /// Her motor eyleminden sonra çağrılır (store.dart).

@@ -4,14 +4,20 @@ import '../i18n.dart';
 import '../screens/episode_screen.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
+import 'crowd.dart';
 import 'engine.dart';
 import 'offers.dart';
 import 'onboarding.dart';
 import 'paywall.dart';
 import 'premium.dart';
+import 'progress.dart';
 import 'scavenge.dart';
+import 'share_card.dart';
 import 'store.dart';
+import 'story.dart';
 import 'texts.dart';
+import '../music.dart';
+import '../share_image.dart';
 import '../web_nav.dart';
 import 'ui_common.dart';
 import 'videos.dart';
@@ -48,6 +54,7 @@ class GameScreen extends StatelessWidget {
                 lines: s.result,
                 image: eventImage(s.eventId!),
                 video: resultVideo(g),
+                crowd: _crowdCard(g),
                 button: lang.pick('Devam', 'Continue'),
                 onNext: () => gameStore.act((g) => g.finishResult()),
               ),
@@ -123,6 +130,11 @@ Ev event(Game g) => g.event;
 /// Olay görselleri (assets/game/, Higgsfield seedream_5_0_flash, 04_Oyun_Olaylari).
 /// Benzer olaylar ortak görsel kullanır; eşlemesi olmayan olay sığınak görseline düşer.
 const _imageOf = <String, String>{
+  // 20 günlük hikâye. dayXX = o günün bölümünden kare, diğerleri hazır oyun görseli.
+  'S01': 'e01', 'S02': 'defne_ladder', 'S03': 'emir', 'S04': 'e05', 'S05': 'stranger_girl',
+  'S06': 'radio', 'S07': 'drone', 'S08': 'e14', 'S09': 'cake', 'S10': 'day10',
+  'S11': 'grandpa', 'S12': 'day12', 'S13': 'day13', 'S14': 'day14', 'S15': 'day15',
+  'S16': 'day16', 'S17': 'day17', 'S18': 'sky', 'S19': 'last_night', 'S20': 'convoy',
   'H01': 'stranger_girl', 'H02': 'grandpa', 'H03': 'radio', 'H04': 'wall_art',
   'E01': 'e01', 'E05': 'e05', 'E13': 'e13', 'E72': 'e13',
   'E14': 'e14', 'E39': 'e14', 'E78': 'e14', 'E95': 'e14', 'E96': 'e14', 'E113': 'e14',
@@ -190,6 +202,7 @@ class _TopBar extends StatelessWidget {
             tooltip: lang.pick('Envanter', 'Inventory'),
             onPressed: () => showModalBottomSheet(context: context, backgroundColor: Palette.concrete, isScrollControlled: true, builder: (_) => _InventorySheet(g)),
           ),
+        const MusicToggle(),
         const LangToggle(),
       ]),
     );
@@ -580,11 +593,31 @@ class _Toggle extends StatelessWidget {
 }
 
 // ------------------------------------------------------------------ olay
-class _Event extends StatelessWidget {
+class _Event extends StatefulWidget {
   final Game g;
   const _Event(this.g);
   @override
+  State<_Event> createState() => _EventState();
+}
+
+class _EventState extends State<_Event> {
+  @override
+  void initState() {
+    super.initState();
+    // Günün bölümü kendiliğinden açılır (gün başına bir kez; kayda yazılır, sayfa yenilenince tekrar açılmaz).
+    final g = widget.g;
+    final id = episodeVideo(g);
+    if (id == null || g.s.flags['epShown'] == g.s.day) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      gameStore.act((g) => g.s.flags['epShown'] = g.s.day);
+      WatchVideoButton.open(context, id, g.event.title.v, autoClose: true);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final g = widget.g;
     final e = g.event;
     final opts = g.options;
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
@@ -592,7 +625,7 @@ class _Event extends StatelessWidget {
       ClipRRect(borderRadius: BorderRadius.circular(Radii.card), child: AspectRatio(aspectRatio: 2, child: BdImage(eventImage(e.id), placeholder: e.title.v, alignment: const Alignment(0, -0.4)))),
       if (episodeVideo(g) != null) ...[
         const SizedBox(height: 10),
-        WatchVideoButton(episodeVideo(g)!, e.title.v, primary: true),
+        WatchVideoButton(episodeVideo(g)!, e.title.v, primary: g.s.flags['epShown'] != g.s.day, label: g.s.flags['epShown'] == g.s.day ? lang.pick('Bölümü yeniden izle', 'Watch the episode again') : null),
       ],
       const SizedBox(height: 14),
       Text(e.title.v, style: TextStyles.title),
@@ -685,6 +718,14 @@ class _KeyDot extends StatelessWidget {
   }
 }
 
+/// Hikâye gününde A/B seçildiyse oyuncu yüzdeleri kartı.
+Widget? _crowdCard(Game g) {
+  final day = g.s.day, k = g.s.flags['chosen'];
+  if (g.s.eventId != storyDays[day] || (k != 'A' && k != 'B')) return null;
+  String label(String key) => g.options.where((o) => o.key == key).map((o) => o.label.v).firstOrNull ?? key;
+  return CrowdCard(key: ValueKey('crowd$day'), day: day, choice: k as String, labelA: label('A'), labelB: label('B'));
+}
+
 class _Lines extends StatelessWidget {
   final String heading, button, image;
   final List<T> lines;
@@ -692,7 +733,8 @@ class _Lines extends StatelessWidget {
   final (String, String)? choice;
   /// Seçimin sonuç klibi (varsa "Sonucu izle" düğmesi çıkar).
   final String? video;
-  const _Lines({required this.heading, required this.lines, required this.button, required this.onNext, required this.image, this.choice, this.video});
+  final Widget? crowd;
+  const _Lines({required this.heading, required this.lines, required this.button, required this.onNext, required this.image, this.choice, this.video, this.crowd});
   @override
   Widget build(BuildContext context) {
     return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
@@ -717,7 +759,9 @@ class _Lines extends StatelessWidget {
         const SizedBox(height: 10),
       ],
       PaperCard(lines, heading: lang.up(heading)),
-      const SizedBox(height: 18),
+      const SizedBox(height: 14),
+      if (crowd != null) crowd!,
+      const SizedBox(height: 4),
       PrimaryButton(button, icon: Icons.arrow_forward, onPressed: onNext),
     ]);
   }
@@ -1365,7 +1409,11 @@ class _End extends StatelessWidget {
         ]),
       ),
       const SizedBox(height: 18),
-      PrimaryButton(lang.pick('Yeni oyun', 'New game'), icon: Icons.restart_alt, onPressed: gameStore.newGame),
+      if (canShareImage) ...[
+        PrimaryButton(lang.pick('Sonunu paylaş', 'Share your ending'), icon: Icons.ios_share, onPressed: () => ShareCardDialog.open(context, g, gameImage(e.good ? 'ending_good' : 'ending_quiet'))),
+        const SizedBox(height: 10),
+      ],
+      SecondaryButton(lang.pick('Yeni oyun', 'New game'), icon: Icons.restart_alt, onPressed: gameStore.newGame),
       const SizedBox(height: 10),
       SecondaryButton(lang.pick('Ana ekran', 'Home'), icon: Icons.home_outlined, onPressed: () => Navigator.of(context).maybePop()),
     ]);
@@ -1380,12 +1428,18 @@ class WatchVideoButton extends StatelessWidget {
   final bool primary;
   const WatchVideoButton(this.id, this.title, {super.key, this.label, this.primary = false});
 
-  void _open(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(
+  void _open(BuildContext context) => open(context, id, title);
+
+  /// [autoClose]: video bitince "Devam" sormadan geri döner (kendiliğinden açılan bölüm).
+  static Future<void> open(BuildContext context, String id, String title, {bool autoClose = false}) {
+    progress.watch(id);
+    return Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => PlayerScreen(
           titleTr: title,
           titleEn: title,
           media: videoMedia(id),
           skipCloses: true,
+          autoClose: autoClose,
           decision: (ctx) => Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -1394,6 +1448,7 @@ class WatchVideoButton extends StatelessWidget {
           ),
         ),
       ));
+  }
 
   @override
   Widget build(BuildContext context) {

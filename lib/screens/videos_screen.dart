@@ -1,131 +1,117 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../content.dart';
+import '../game/events.dart';
+import '../game/game_screen.dart';
+import '../game/progress.dart';
+import '../game/store.dart';
+import '../game/story.dart';
+import '../game/ui_common.dart';
+import '../game/videos.dart';
 import '../i18n.dart';
-import '../models.dart';
 import '../series.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import 'episode_screen.dart';
 import 'story_screens.dart';
 
-/// 2. sekme: Videolar. Oyundan bağımsız; internet gerekir.
+/// 2. sekme: Videolar. Üstte oyuncunun açtığı bölümler (telefondaki kayıttan, beklemeden),
+/// altta oyundan bağımsız diziler (Supabase; gelmezse sessizce gizlenir).
 class VideosScreen extends StatefulWidget {
   const VideosScreen({super.key});
   @override
   State<VideosScreen> createState() => _VideosScreenState();
 }
 
-List<Episode> _bunkerEps = [];
-bool _loaded = false;
-
 class _VideosScreenState extends State<VideosScreen> {
-  late Future<void> _f = _load();
+  @override
+  void initState() {
+    super.initState();
+    if (seriesRepo.stories.isEmpty) _loadSeries();
+  }
 
-  Future<void> _load() async {
-    if (_loaded) return;
-    final db = Supabase.instance.client;
-    if (db.auth.currentSession == null) await db.auth.signInAnonymously();
-    final rows = await db.from('episodes').select();
-    _bunkerEps = (rows as List).map((e) => Episode.fromJson(e as Map<String, dynamic>)).toList()..sort((a, b) => a.dayNo.compareTo(b.dayNo));
-    await seriesRepo.load();
-    _loaded = true;
+  Future<void> _loadSeries() async {
+    try {
+      final db = Supabase.instance.client;
+      if (db.auth.currentSession == null) await db.auth.signInAnonymously().timeout(const Duration(seconds: 10));
+      await seriesRepo.load().timeout(const Duration(seconds: 10));
+    } catch (_) {} // veritabanı uyuyorsa ya da internet yoksa bölüm arşivi yine çalışır
+  }
+
+  bool _open(int day) {
+    if (day == 0 || progress.watched.containsKey(day)) return true;
+    if (!progress.storySeen.contains(day)) return false;
+    // Bugünün olayı daha açılmadıysa sürpriz bozulmasın.
+    final s = gameStore.game?.s;
+    return !(s != null && s.day == day && s.phase == 'morning');
   }
 
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    return FutureBuilder(
-      future: _f,
-      builder: (context, snap) {
-        if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator(strokeWidth: 2.5));
-        if (snap.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.wifi_off, size: 40, color: Palette.paperDim),
-                const SizedBox(height: 12),
-                Text(lang.pick('Videolar yüklenemedi. İnternet bağlantını kontrol et.', 'Couldn\'t load videos. Check your connection.'), style: TextStyles.body, textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                PrimaryButton(lang.pick('Tekrar dene', 'Retry'), icon: Icons.refresh, onPressed: () => setState(() => _f = _load())),
-              ]),
-            ),
-          );
-        }
-        final tiles = <(String, String, EpisodeMedia)>[
-          for (final e in _bunkerEps) ...[
-            (e.titleTr, e.titleEn, EpisodeMedia(e.videoClean, e.srtEn, e.srtTr)),
-            for (final k in e.variants.keys)
-              ('${e.titleTr} ($k)', '${e.titleEn} ($k)', e.media(k)),
-          ],
-        ];
+    return ListenableBuilder(
+      listenable: Listenable.merge([lang, progress, gameStore, seriesRepo]),
+      builder: (context, _) {
         final stories = seriesRepo.stories;
-        return ListenableBuilder(
-          listenable: lang,
-          builder: (context, _) => ListView(padding: EdgeInsets.fromLTRB(16, top + 12, 16, 32), children: [
-            Row(children: [
-              Expanded(child: Text(lang.pick('Videolar', 'Videos'), style: TextStyles.display.copyWith(fontSize: 30))),
-              const LangToggle(),
-            ]),
-            const SizedBox(height: 4),
-            Text(lang.pick('Kafa dağıtmalık kısa diziler. Oyundan bağımsız.', 'Short series to unwind. Separate from the game.'), style: TextStyles.bodyDim),
-            const SizedBox(height: 18),
-            if (stories.isNotEmpty) ...[
-              SectionLabel(lang.pick('Diziler', 'Series')),
-              const SizedBox(height: 8),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 10,
-                crossAxisSpacing: 10,
-                childAspectRatio: 3 / 4,
-                children: [for (final s in stories) StorySeriesCard(series: s)],
-              ),
-              const SizedBox(height: 18),
-            ],
-            if (tiles.isNotEmpty) ...[
-              SectionLabel(SeriesInfo.title.v),
-              const SizedBox(height: 8),
-              for (final (tr, en, m) in tiles)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: BdCard(
-                    onTap: m.video == null ? null : () => _play(context, tr, en, m),
-                    padding: const EdgeInsets.all(8),
-                    child: Row(children: [
-                      ClipRRect(borderRadius: BorderRadius.circular(10), child: const SizedBox(width: 64, height: 86, child: BdImage(Images.bunker))),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(lang.pick(tr, en), style: TextStyles.body.copyWith(fontWeight: FontWeight.w700))),
-                      Icon(m.video == null ? Icons.lock_outline : Icons.play_circle_fill, color: Palette.ochre, size: 32),
-                    ]),
-                  ),
-                ),
-            ],
+        final n = [for (var d = 0; d <= 20; d++) if (_open(d)) d].length;
+        return ListView(padding: EdgeInsets.fromLTRB(16, top + 12, 16, 32), children: [
+          Row(children: [
+            Expanded(child: Text(lang.pick('Videolar', 'Videos'), style: TextStyles.display.copyWith(fontSize: 30))),
+            const LangToggle(),
           ]),
-        );
+          const SizedBox(height: 4),
+          Text(lang.pick('Oyunda ulaştığın her günün bölümü burada açılır.', 'Every day you reach in the game unlocks its episode here.'), style: TextStyles.bodyDim),
+          const SizedBox(height: 18),
+          SectionLabel('${SeriesInfo.title.v} · $n/21'),
+          for (var d = 0; d <= 20; d++) _dayTile(context, d),
+          if (stories.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            SectionLabel(lang.pick('Başka diziler', 'Other series')),
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 3 / 4,
+              children: [for (final s in stories) StorySeriesCard(series: s)],
+            ),
+          ],
+        ]);
       },
     );
   }
 
-  void _play(BuildContext context, String tr, String en, EpisodeMedia m) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => PlayerScreen(
-        titleTr: tr,
-        titleEn: en,
-        media: m,
-        decision: (ctx) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(lang.pick('Bölüm bitti', 'Episode over'), style: TextStyles.title),
-              const SizedBox(height: 16),
-              PrimaryButton(lang.pick('Kapat', 'Close'), icon: Icons.close, onPressed: () => Navigator.of(ctx).pop()),
-            ]),
-          ),
+  Widget _dayTile(BuildContext context, int d) {
+    final open = _open(d);
+    final ev = d == 0 ? null : events[storyDays[d]]!;
+    final title = d == 0 ? lang.pick('Son dakikalar', 'The last minutes') : ev!.title.v;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: BdCard(
+        onTap: open ? () => WatchVideoButton.open(context, d == 0 ? 'd00_ep' : archiveEpisode(d, progress.watched[d]), title) : null,
+        padding: const EdgeInsets.all(8),
+        child: Opacity(
+          opacity: open ? 1 : 0.5,
+          child: Row(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(
+                width: 104,
+                height: 60,
+                child: open ? BdImage(d == 0 ? gameImage('scavenge') : eventImage(ev!.id)) : const ColoredBox(color: Palette.concreteDark, child: Icon(Icons.lock_outline, color: Palette.paperDim)),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(lang.pick('Gün $d', 'Day $d'), style: TextStyles.bodyDim.copyWith(fontSize: 13)),
+                Text(open ? title : '???', style: TextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+              ]),
+            ),
+            if (open) const Icon(Icons.play_circle_fill, color: Palette.ochre, size: 32),
+          ]),
         ),
       ),
-    ));
+    );
   }
 }
