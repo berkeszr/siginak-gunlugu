@@ -1,31 +1,44 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 
-/// "Diğer oyuncular ne seçti": hikâye günlerinin A/B seçimleri (Supabase `vote_story`, docs/oyuncu_yuzdeleri.sql).
-/// Oyuncu başına gün başına ilk seçim sayılır. İnternet, tablo ya da sunucu yoksa hiçbir şey gösterilmez.
+/// "Diğer oyuncular ne seçti": hikâye günlerinin A/B seçimleri (Supabase `story_vote`, docs/oyuncu_yuzdeleri.sql).
+/// Cihaz başına gün başına ilk seçim sayılır; oturum açılmaz. İnternet, tablo ya da sunucu yoksa hiçbir şey gösterilmez.
 class Crowd {
   /// Bu sayının altında yüzde gösterilmez (3 kişiyle "%67" demek yanıltıcı olur).
   static const minVotes = 10;
   static bool _off = false;
-  static Future<void>? _signIn;
+
+  /// Cihazın rastgele kimliği (UUID v4). Kişisel bilgi içermez.
+  static Future<String> _voter() async {
+    final prefs = await SharedPreferences.getInstance();
+    final old = prefs.getString('crowd_id');
+    if (old != null) return old;
+    final r = Random.secure();
+    final b = [for (var i = 0; i < 16; i++) r.nextInt(256)];
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+    final id = '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+    await prefs.setString('crowd_id', id);
+    return id;
+  }
 
   static Future<(int, int)?> vote(int day, String key) async {
     if (_off || (key != 'A' && key != 'B')) return null;
     try {
-      final db = Supabase.instance.client;
-      if (db.auth.currentSession == null) {
-        await (_signIn ??= db.auth.signInAnonymously()).timeout(const Duration(seconds: 8));
-      }
-      final r = await db.rpc('vote_story', params: {'p_day': day, 'p_key': key}).timeout(const Duration(seconds: 8)) as Map;
+      final r = await Supabase.instance.client
+          .rpc('story_vote', params: {'p_day': day, 'p_key': key, 'p_voter': await _voter()})
+          .timeout(const Duration(seconds: 8)) as Map;
       return ((r['A'] as num).toInt(), (r['B'] as num).toInt());
     } on PostgrestException catch (e) {
       if (e.code == 'PGRST202') _off = true; // fonksiyon kurulmamış
       return null;
     } catch (_) {
-      _signIn = null;
       return null;
     }
   }
