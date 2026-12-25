@@ -10,3 +10,6 @@ void openHouseRaid(String lang) => impl.openHouseRaid(lang);
 
 /// ?carry=... gibi tek seferlik parametreleri adresten siler (sayfa yenilenince oyun baştan başlamasın).
 void clearLaunchQuery() => impl.clearLaunchQuery();
+
+/// Canlı oylamanın sunan ekranını (site/live) yeni sekmede açar.
+void openLiveShow(String lang) => impl.openLiveShow(lang);

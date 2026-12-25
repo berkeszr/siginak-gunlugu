@@ -11,7 +11,9 @@ import '../game/videos.dart';
 import '../i18n.dart';
 import '../series.dart';
 import '../theme.dart';
+import '../web_nav.dart';
 import '../widgets/common.dart';
+import 'cost_screen.dart';
 import 'story_screens.dart';
 
 /// 2. sekme: Videolar. Üstte oyuncunun açtığı bölümler (telefondaki kayıttan, beklemeden),
@@ -63,6 +65,11 @@ class _VideosScreenState extends State<VideosScreen> {
           const SizedBox(height: 18),
           SectionLabel('${SeriesInfo.title.v} · $n/21'),
           for (var d = 0; d <= 20; d++) _dayTile(context, d),
+          const SizedBox(height: 18),
+          SectionLabel(lang.pick('Sahne arkası', 'Behind the scenes')),
+          if (canOpenHouseRaid)
+            _linkTile(Icons.how_to_vote_outlined, lang.pick('Canlı oylama', 'Live vote'), lang.pick('Bölümü birlikte izleyin, herkes telefonundan oy versin.', 'Watch together while everyone votes on their phone.'), () => openLiveShow(lang.value)),
+          _linkTile(Icons.receipt_long_outlined, lang.pick('Bölümlerin maliyeti', 'What the episodes cost'), lang.pick('Her günün yapımında harcanan kredi.', 'The credits spent on making each day.'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CostScreen()))),
           if (stories.isNotEmpty) ...[
             const SizedBox(height: 18),
             SectionLabel(lang.pick('Başka diziler', 'Other series')),
@@ -80,6 +87,25 @@ class _VideosScreenState extends State<VideosScreen> {
       },
     );
   }
+
+  Widget _linkTile(IconData icon, String title, String text, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: BdCard(
+          onTap: onTap,
+          padding: const EdgeInsets.all(14),
+          child: Row(children: [
+            Icon(icon, color: Palette.ochre, size: 28),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: TextStyles.body.copyWith(fontWeight: FontWeight.w700)),
+                Text(text, style: TextStyles.bodyDim),
+              ]),
+            ),
+            const Icon(Icons.chevron_right, color: Palette.paperDim),
+          ]),
+        ),
+      );
 
   Widget _dayTile(BuildContext context, int d) {
     final open = _open(d);
